@@ -2,9 +2,11 @@
 
 用一句中文找到适合当前任务的 pstack 技能。以 **pstack 0.15.51** 为依据，收录 **36 个任务技能** 和 **24 条可单独调用的工程原则**。
 
-[下载离线手册](https://github.com/shi-felix/pstack-guide-zh/raw/refs/heads/main/index.html) · [编辑技能数据](src/catalog.mjs) · [查看版本记录](https://github.com/shi-felix/pstack-guide-zh/commits/main/)
+**[打开在线手册](https://shi-felix.github.io/pstack-guide-zh/)** · [下载离线版](https://github.com/shi-felix/pstack-guide-zh/raw/refs/heads/main/index.html) · [编辑技能数据](src/catalog.mjs) · [查看自动发布记录](https://github.com/shi-felix/pstack-guide-zh/actions/workflows/pages.yml)
 
-下载 `index.html` 后用浏览器打开，单个文件即可离线使用。也可以在 GitHub 点开 [index.html](index.html)，选择 **Download raw file**。私有仓库需要登录有访问权限的账号。
+在电脑和手机上访问同一网址，无需登录。用手机扫描下方二维码即可打开。在 iPhone 的 Safari 分享菜单中选择「添加到主屏幕」，以后可以从桌面直达。要离线使用，下载单个 `index.html` 文件并用浏览器打开。
+
+<img src="docs/phone.svg" width="164" height="164" alt="扫码打开 pstack 中文技能速查手册">
 
 ![pstack 手册桌面界面](docs/preview.png)
 
@@ -32,6 +34,10 @@
 - 手册独立维护。上游更新及重新构建均不会自动更新已下载的副本。
 
 ## 更新手册
+
+内容以 `src/` 为准。推送或合并到 `main` 后，[Pages 工作流](.github/workflows/pages.yml) 自动运行搜索测试，重新构建并校验页面。成功后发布最新版本，测试或构建失败时线上保留上次成功版本。也可在 Actions 中手动运行。访问 [revision.txt](https://shi-felix.github.io/pstack-guide-zh/revision.txt) 可核对线上提交。
+
+只在 GitHub 网页上修改 `src/catalog.mjs` 也会触发构建。请勿只改 `index.html`，工作流会用源码重新生成它。仓库中的离线文件需要在本地重新构建并一起提交才能同步更新。
 
 用 Node.js 22 或更高版本即可构建，无需安装 npm 包。本仓库在 Node.js 24 上验证。
 
