@@ -1,9 +1,10 @@
+import {packs} from './packs.mjs';
 // Order and recommendation reasons are editorial decisions for each scenario, not measured scores.
 // One row is one choice, followed by the concrete condition that makes it worth choosing.
 function group(id,title,goal,native,pair,avoid,rows) {
   return {id,title,goal,native,pair,avoid,choices:rows.map(([id,reason])=>({id,reason}))};
 }
-export const groups=[
+const originalGroups=[
   group('clarify','需求澄清与方案探索','先分清要解决的问题，再决定是否值得做原型。',
     '只需确认理解时，让模型用两三句话复述目标、约束和验收标准。','追问达成共识后，用 to-spec 记录范围。决定不了交互时再做原型。','访谈选一种。interrogate 面向已有方案，不替代需求访谈。',[
       ['matt:grill-me','你能参与讨论，希望按决策依赖逐层追问。'],
@@ -261,3 +262,4 @@ export const groups=[
       ['pstack:autonomous-run','有明确终点和支持长任务的宿主。']
     ])
 ];
+export const groups=[...originalGroups,...packs.flatMap(p=>p.groups)];

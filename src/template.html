@@ -2,78 +2,91 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-title" content="Skills 选择器">
-<meta name="description" content="用中文描述开发任务，比较六个来源的 AI 编程技能，复制适合当前 Codex 会话的按需调用提示词。">
-<title>Skills 选择器 · AI 编程手册</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%233757f4' d='m16 1 16 8-16 8L0 9ZM0 15l4-2 12 6 12-6 4 2-16 8ZM0 21l4-2 12 6 12-6 4 2-16 8Z'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="apple-mobile-web-app-title" content="Skill Atlas">
+<meta name="description" content="按任务发现 AI 技能，比较适用场景、调用条件和示例。收藏常用方法，复制适合当前 Codex 会话的指令。">
+<meta name="theme-color" content="#f8f9f7">
+<title>Skill Atlas · 中文技能库</title>
+<link rel="icon" href="data:image/svg+xml,<!--ICON-->">
+<!--INSTALL-->
+<script>
+try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem('pstack.zh.v1.theme'))||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}catch{document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+</script>
 <style>/*STYLE*/</style>
 </head>
 <body>
 <a href="#results" class="skip">跳到技能列表</a>
 <header>
   <div class="wrap topbar">
-    <a class="brand" href="#" id="home" title="返回首页">
-      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path fill="#2945c9" d="m18 15 16 8.6a1.2 1.2 0 0 1 0 2.1l-14.9 8a2.4 2.4 0 0 1-2.2 0L2 25.7a1.2 1.2 0 0 1 0-2.1Z"/><path fill="#547dff" stroke="var(--paper)" stroke-width="1.8" d="m18 7 16 8.6a1.6 1.6 0 0 1 0 2.8l-14.5 7.8a3.2 3.2 0 0 1-3 0L2 18.4a1.6 1.6 0 0 1 0-2.8Z"/><path fill="#345eff" stroke="var(--paper)" stroke-width="1.75" d="M16.5 1.5a3.2 3.2 0 0 1 3 0L34 9.3a1.6 1.6 0 0 1 0 2.8l-14.5 7.8a3.2 3.2 0 0 1-3 0L2 12.1a1.6 1.6 0 0 1 0-2.8Z"/></svg>
-      <b>Skills</b> <span class="brandName">AI 编程手册</span><span class="visuallyHidden">首页</span>
-    </a>
-    <label class="pinned" id="pinned" hidden><i data-i="search"></i><input id="quick" placeholder="搜索技能或需求" aria-label="快速搜索技能" autocomplete="off" type="search"><button type="button" data-clear aria-label="清空搜索" hidden><i data-i="close"></i></button></label>
-    <nav aria-label="个人工具">
-      <button id="compareBtn" title="自由对比" aria-label="自由对比"><i data-i="columns"></i><span>自由对比</span><b id="compareCount" hidden></b></button>
-      <button id="saved" aria-pressed="false" title="我的收藏" aria-label="我的收藏"><i data-i="star"></i><span>我的收藏</span><b id="savedCount" hidden></b></button>
-      <button id="recent" aria-pressed="false" title="最近复制" aria-label="最近复制"><i data-i="history"></i><span>最近复制</span></button>
-      <button id="help" title="使用指南" aria-label="使用指南"><i data-i="book"></i><span>使用指南</span></button>
-      <button class="theme" id="theme" title="切换深浅主题" aria-label="切换深浅主题"><i data-i="moon"></i></button>
+    <a class="brand" href="#" id="home" aria-label="Skill Atlas 首页"><!--ART--><b>Skill Atlas</b><span class="phoneOnly"><i data-i="left"></i></span></a>
+    <nav aria-label="主要导航">
+      <button id="explore" aria-pressed="true"><i data-i="compass"></i><span>发现<span class="wide">技能</span></span></button>
+      <button data-scenes><i data-i="map"></i><span>场景<span class="wide">导航</span></span></button>
+      <button class="phoneOnly" id="searchNav" aria-label="搜索技能" title="搜索技能"><i data-i="search"></i></button>
+      <button id="saved" aria-pressed="false"><i data-i="star"></i><span><span class="wide">我的</span>收藏</span><b id="savedCount" hidden></b></button>
+      <button id="recent" aria-pressed="false"><i data-i="history"></i><span>最近<span class="wide">复制</span></span></button>
     </nav>
+    <div class="pinned" id="pinned" hidden>
+      <i data-i="search"></i><input id="quick" placeholder="搜索技能或需求" aria-label="快速搜索技能" autocomplete="off" type="search">
+      <button type="button" class="phoneOnly" id="pinnedSearch">搜索技能</button>
+      <button type="button" data-clear aria-label="清空快速搜索" hidden><i data-i="close"></i></button>
+    </div>
+    <div class="utilities">
+      <button id="pinnedFilters" class="phoneOnly square" title="筛选与排序" aria-label="筛选与排序"><i data-i="settings"></i></button>
+      <button id="compareBtn" title="自由对比"><i data-i="columns"></i><span><span class="wide">技能</span>对比</span><b id="compareCount" hidden></b></button>
+      <button class="square" id="help" title="使用指南" aria-label="使用指南"><i data-i="help"></i></button>
+      <button class="square" id="theme" title="切换深浅主题" aria-label="切换深浅主题"><i data-i="moon"></i></button>
+    </div>
   </div>
 </header>
-<section class="hero" aria-labelledby="headline">
-  <div class="wrap heroBase">
-    <!--ART-->
-    <div class="brief">
-      <h1 id="headline">这次用哪个 <span>Skill</span><span class="punct">？</span></h1>
-      <div class="searchBox" role="search">
-        <i data-i="search"></i>
-        <input type="search" id="query" aria-label="搜索需求、关键词或技能名称" placeholder="你现在想做什么？" autocomplete="off" spellcheck="false" enterkeyhint="search">
-        <button data-clear aria-label="清空搜索" hidden><i data-i="close"></i></button>
-        <kbd title="按 / 聚焦搜索框">/</kbd>
-      </div>
-      <div class="shortcuts" aria-label="常用场景"><span>常用场景</span><div id="topics"></div></div>
+<section class="wrap hero" aria-labelledby="headline">
+  <div class="brief">
+    <h1 id="headline">找到合适的 <em>Skill<svg aria-hidden="true" viewBox="0 0 86 10"><path d="M2 8Q37-2 83 4Q85 5 83 6Q47 3 3 10Z"/></svg></em></h1>
+    <div class="searchBox" role="search">
+      <i data-i="search"></i>
+      <input type="search" id="query" aria-label="搜索需求、关键词或技能名称" aria-describedby="searchHelp" placeholder="描述你的任务，或搜索技能名称" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      <button data-clear aria-label="清空搜索" hidden><i data-i="close"></i></button>
+      <kbd title="按 / 聚焦搜索框">/</kbd>
     </div>
+    <span class="visuallyHidden" id="searchHelp">输入后实时筛选，按上下方向键选择，回车查看详情。</span>
+    <div class="shortcuts"><span>试试</span><div id="topics" aria-label="常用场景"></div></div>
   </div>
 </section>
 <main id="results" class="wrap" tabindex="-1">
-  <aside id="facets">
-    <div class="facetTop"><strong>筛选技能</strong><button id="closeFacets" aria-label="关闭筛选"><i data-i="close"></i></button></div>
-    <h2>来源仓库</h2>
-    <div id="repos" class="options" role="group" aria-label="来源仓库，可多选"></div>
-    <div class="rule"></div>
-    <h2>加载方式</h2>
-    <div id="loads" class="options" role="group" aria-label="加载方式，可多选"></div>
-    <div class="rule"></div>
-    <h2>调用建议<button class="hint" id="explain" aria-label="查看调用建议说明" title="查看调用建议说明"><i data-i="help"></i></button></h2>
-    <div id="levels" class="options" role="group" aria-label="按调用建议筛选"></div>
-    <div class="rule"></div>
-    <h2>功能分类</h2>
-    <div id="categories" class="options" role="group" aria-label="功能分类，可多选"></div>
-    <button id="resetFacets" class="reset" hidden>清除筛选</button>
-    <div class="facetBottom"><button id="resetSmall">重置筛选</button><button class="primary" id="applyFilters">查看结果</button></div>
+  <aside class="rail">
+    <div id="deskSections">
+      <h2 class="railTitle">技能分类</h2>
+      <div id="sections" role="group" aria-label="技能分类"></div>
+      <button class="repoButton" id="openRepos"><i data-i="layers"></i>按来源筛选<small id="sourceTotal"></small><i data-i="right"></i></button>
+    </div>
+    <div id="folderRail" hidden>
+      <div class="folderHead"><h2 class="railTitle">收藏夹</h2><button data-new-folder aria-label="新建收藏夹" title="新建收藏夹"><i data-i="plus"></i></button></div>
+      <label class="selectBox mobileFolders"><select id="folderChoice" aria-label="切换收藏夹"></select><i data-i="down"></i></label>
+      <button class="mobileFolders square" data-new-folder aria-label="新建收藏夹"><i data-i="folderPlus"></i></button>
+      <div id="folders"></div>
+      <button id="backup" title="备份与导入" aria-label="备份与导入"><i data-i="download"></i><span>备份与导入</span></button>
+    </div>
   </aside>
   <section class="body" aria-label="技能目录">
     <div class="bar">
-      <div class="listing">
-        <h2><span id="listingTitle">精选技能</span><span id="count" aria-live="polite"></span></h2>
-        <button id="switchList">查看全部 <i data-i="right"></i></button>
+      <div id="catalogTabs" role="group" aria-label="浏览范围">
+        <button id="featuredTab" aria-pressed="true"><i data-i="sparkle"></i><span>精选<span class="wide">技能</span></span></button>
+        <button id="switchList" aria-pressed="false"><span>全部<span class="wide">技能</span></span><small id="total"></small></button>
+        <button id="newTab" aria-pressed="false">新收录<span class="newDot"></span></button>
       </div>
-      <div id="searchActions" hidden>
-        <label><input id="useQuery" type="checkbox">将搜索内容带入任务</label>
-        <button data-scenes>选择场景 <i data-i="down"></i></button>
+      <div class="listing" id="listing" hidden>
+        <h2 id="listingTitle"></h2><span id="count"></span>
+        <button id="editFolder" hidden title="管理收藏夹" aria-label="管理收藏夹"><i data-i="edit"></i></button>
+        <button id="clearRecent" hidden>清空记录</button>
       </div>
       <div class="tools">
-        <button id="openFacets"><i data-i="settings"></i>筛选<span id="activeCount" hidden></span></button>
-        <label class="selectBox categorySelect"><select id="category" aria-label="快速筛选分类"></select><i data-i="down"></i></label>
-        <label class="selectBox"><select id="type" aria-label="能力类型"><option value="all">全部类型</option><option value="skill">任务技能</option><option value="principle">工程原则</option><option value="playbook">工作流</option><option value="agent">Agent 角色</option><option value="hook">Hook</option></select><i data-i="down"></i></label>
-        <label class="selectBox"><select id="order" aria-label="排序方式"><option value="smart">推荐排序</option><option value="level">建议优先</option><option value="az">英文 A–Z</option><option value="zh">中文拼音</option></select><i data-i="down"></i></label>
+        <button id="openFacets" title="筛选技能" aria-label="筛选技能"><i data-i="settings"></i><span>筛选</span><b id="activeCount" hidden></b></button>
+        <label class="selectBox sortBox"><i data-i="sort"></i>
+          <select id="order" aria-label="排序方式">
+            <option value="smart">推荐排序</option><option value="frequent">常用优先</option>
+            <option value="level">建议优先</option><option value="az">英文 A–Z</option><option value="zh">中文拼音</option>
+          </select><i data-i="down"></i>
+        </label>
         <div class="toggle" role="group" aria-label="查看方式">
           <button id="cards" aria-label="卡片视图" title="卡片视图" aria-pressed="true"><i data-i="grid"></i></button>
           <button id="rows" aria-label="列表视图" title="列表视图" aria-pressed="false"><i data-i="list"></i></button>
@@ -81,51 +94,111 @@
       </div>
     </div>
     <div id="crumbs" hidden></div>
+    <div id="searchActions" hidden>
+      <label><input id="useQuery" type="checkbox">把搜索内容带入指令</label>
+      <button id="searchAll" hidden>在全部技能中搜索 <i data-i="arrow"></i></button>
+    </div>
     <section id="recommendation" aria-label="场景推荐" hidden></section>
+    <p class="visuallyHidden" role="status" id="matchInfo" aria-live="polite"></p>
     <div id="list"></div>
     <div id="empty" hidden></div>
-    <button id="moreAll" hidden>查看全部能力 <i data-i="right"></i></button>
-    <footer><span id="meta"></span><button id="learnMore">调用说明 <i data-i="right"></i></button></footer>
+    <div id="pagination" hidden>
+      <div><span id="pageCount"></span><progress id="progress" aria-label="已展示比例"></progress></div>
+      <button id="nextPage"></button><button id="showAll">展开全部</button>
+    </div>
+    <button id="moreAll" hidden>查看全部技能 <i data-i="arrow"></i></button>
+    <footer><span id="meta"></span><button id="learnMore">使用指南 <i data-i="right"></i></button></footer>
   </section>
 </main>
 <div id="tray" role="region" aria-label="待对比" hidden></div>
 <button id="toTop" title="返回顶部" aria-label="返回顶部" hidden><i data-i="up"></i></button>
-<dialog id="filters" aria-label="筛选技能"></dialog>
+<dialog id="filters" aria-labelledby="filterTitle">
+  <div class="dialogBar"><h2 id="filterTitle">筛选技能</h2><span></span><button data-dismiss aria-label="关闭筛选"><i data-i="close"></i></button></div>
+  <div class="phoneOnly" id="mobileSelects">
+    <div id="typeMount"><span>能力类型</span></div>
+    <div id="orderMount"><span>排序方式</span></div>
+  </div>
+  <div class="phoneOnly" id="facetTabs" role="group" aria-label="筛选项目">
+    <button data-panel="section">分类</button><button data-panel="category">细分用途</button>
+    <button data-panel="source">来源</button><button data-panel="load">调用条件</button>
+  </div>
+  <div id="facets">
+    <section id="sectionMount" class="phoneOnly" data-filters="section"></section>
+    <section data-filters="source">
+    <div class="facetHead"><h3>来源仓库</h3><label class="miniSearch"><i data-i="search"></i><input type="search" placeholder="查找来源" id="repoQuery" aria-label="查找来源" autocomplete="off"></label></div>
+    <div id="repos" class="options" role="group" aria-label="来源仓库，可多选"></div>
+    <p id="noSource" class="fine" hidden>未找到这个来源</p>
+    </section>
+    <section data-filters="category">
+    <div class="facetHead" id="typeHome"><h3>功能分类<span class="phoneOnly"> · 可多选</span></h3><label class="selectBox"><select id="type" aria-label="能力类型"><option value="all">全部类型</option><option value="skill">任务技能</option><option value="principle">工程原则</option><option value="playbook">工作流</option><option value="agent">Agent 角色</option><option value="hook">Hook</option></select><i data-i="down"></i></label></div>
+    <div id="categories" class="options" role="group" aria-label="功能分类，可多选"></div>
+    </section>
+    <section data-filters="load">
+    <div class="facetHead"><h3>加载方式</h3></div>
+    <div id="loads" class="options" role="group" aria-label="加载方式，可多选"></div>
+    <div class="facetHead"><h3>调用建议</h3><button class="hint" id="explain">查看说明<i data-i="help"></i></button></div>
+    <div id="levels" class="options" role="group" aria-label="按调用建议筛选"></div>
+    </section>
+  </div>
+  <div class="actionBar"><button id="resetFacets">重置筛选</button><button class="primary" id="applyFilters">查看结果</button></div>
+</dialog>
 <dialog id="scenes" aria-labelledby="scenesTitle">
-  <div class="dialogBar"><h2 id="scenesTitle">按任务选技能</h2><button data-dismiss aria-label="关闭场景"><i data-i="close"></i></button></div>
+  <div class="dialogBar"><h2 id="scenesTitle">场景导航</h2><span id="sceneCount"></span><button data-dismiss aria-label="关闭场景"><i data-i="close"></i></button></div>
+  <div class="sceneSearch">
+    <label class="miniSearch"><i data-i="search"></i><input type="search" id="sceneQuery" placeholder="查找场景或技能" aria-label="查找场景" autocomplete="off"></label>
+    <label class="selectBox"><select id="sceneSection" aria-label="场景分类"></select><i data-i="down"></i></label>
+  </div>
   <div id="sceneList"></div>
+</dialog>
+<dialog id="organize" aria-labelledby="folderTitle"></dialog>
+<dialog id="backupDialog" aria-labelledby="backupTitle">
+  <div class="dialogBar"><h2 id="backupTitle">备份与导入</h2><span></span><button data-dismiss aria-label="关闭备份与导入"><i data-i="close"></i></button></div>
+  <div class="guideBody">
+    <p id="backupSummary"></p>
+    <p>在另一台设备打开 Skill Atlas，导入这个 JSON 文件。同名收藏夹会合并，已有项目会保留。</p>
+    <p class="fine">备份包含收藏夹名称、个人快捷词与条目标识。冲突时保留本机快捷词。搜索、任务、复制记录和提示词均不导出。</p>
+    <div class="backupActions"><button class="primary" id="download"><i data-i="download"></i>导出收藏</button>
+      <input id="backupFile" type="file" accept=".json,application/json" hidden><button class="outline" id="import"><i data-i="upload"></i>导入备份</button></div>
+    <p id="importStatus" role="status"></p><button class="primary" id="merge" hidden>合并到我的收藏</button>
+  </div>
 </dialog>
 <dialog id="compare" aria-labelledby="compareTitle"></dialog>
 <dialog id="detail" aria-labelledby="dialogTitle"></dialog>
 <dialog id="guide" aria-labelledby="helpTitle">
   <div class="dialogBar"><h2 id="helpTitle">使用指南</h2><button data-dismiss aria-label="关闭使用指南"><i data-i="close"></i></button></div>
   <div class="guideBody">
-    <h3>从需求到指令</h3>
-    <ol><li>写下任务，或打开「全部场景」。来源、分类和加载方式都能多选，同一栏取并集，不同栏同时生效。</li>
-      <li>直接「复制智能调用」，也可以勾选带入搜索内容。点卡片能填写任务、使用案例、切换完整版或修改提示词。留空时会保留任务占位符。</li>
-      <li>粘贴到当前 Codex 会话，核对任务、材料和权限再发出。只有接收提示词的 Codex 能检查本地环境，页面不会运行命令。</li></ol>
-    <h3>同名技能怎么选</h3>
-    <p>点「对比」可自由选 2～4 项。场景推荐按方法、可验证性、资源开销和兼容性人工排序，会随任务变化。卡片上的调用建议是日常使用参考，具体任务优先看推荐理由。</p>
+    <h3>找到并使用技能</h3>
+    <ol><li>输入要做的事，或从「场景」选择。点「筛选」可以组合分类、来源、类型和加载条件。</li>
+      <li>点「复制指令」使用默认模板。点开技能可以填写任务、套用案例或修改指令。留空时会保留占位符。</li>
+      <li>粘贴到 Codex，核对任务、材料和权限再发出。</li></ol>
+    <h3>手机与离线使用</h3>
+    <p class="phoneOnly">点底部放大镜搜索，点左上角返回原来的位置。横屏时导航在左侧。下拉面板顶部可以关闭面板。</p>
+    <p>在手机浏览器打开网站，在 Safari 分享菜单或安卓浏览器菜单里选择「添加到主屏幕」。收藏和复制记录保存在当前设备。</p>
+    <!--OFFLINE-->
+    <h3>怎样复用常用技能</h3><p>点星标收藏。打开详情后点文件夹图标分组，还可给多项设同一个快捷词，例如「周会」。以后搜索这个词就能优先看到它们。准确的技能名和调用名优先匹配原条目。</p>
+    <p>在「我的收藏」中可以管理分组，或导出备份带到另一台设备。「常用优先」按本机成功复制次数排序。「新收录」展示最近一批加入的技能。</p><h3>同名技能怎么选</h3>
+    <p>点「对比」自由选择 2～4 项。场景推荐由编辑按任务、资源和兼容性排序。手机上点底部箭头切换维度，或点中间的菜单直接跳到想看的内容。</p>
+    <details class="reference" id="loadReference"><summary>加载方式与调用建议</summary>
     <p>Codex CLI 和 IDE 可用 <code>$</code> 或 <code>/skills</code> 选择，支持插件选择器的客户端可用 <code>@</code>。隐式选择受宿主与策略限制。请核对实际列表里的名称、仓库和路径，插件命名空间与独立安装可能不同。</p>
     <p>Codex 可从工作目录向上到仓库根目录查找 <code>.agents/skills</code>，用户级目录为 <code>~/.agents/skills</code>。还要考虑已启用插件和系统提供的能力。明确禁用时停止加载。</p>
     <h3>加载方式</h3>
     <div id="loadGuide"></div>
     <p>智能调用先用来源匹配的本地能力。缺失时，适用的技能才尝试固定版本的 Skills CLI，失败或资源不足时按官方提交取所需文件。Playbook、角色和 Hook 没有独立的技能命令。缺条件时应说明降级。</p>
     <p>临时读取仍占用本轮上下文，也可能留下缓存。Skills CLI 需要 Node.js 22.20 及以上和 Git，使用前核对网络与遥测偏好。手册没有自动安装、注册或全局写入功能。</p>
-    <h3>怎样选调用方式</h3>
+    <h3 id="adviceTitle">怎样选调用方式</h3>
     <div id="guideLevels"></div>
     <p>开销取决于阅读量、工具和独立执行者数量，均为定性估计。推荐没有经过 GPT-6.3 Astra 成功率或成本对照测试。</p>
-    <h3>来源与核实版本</h3>
+    </details>
+    <details class="reference" id="versionReference"><summary>来源与核实版本</summary>
     <div id="sourceGuide"></div>
     <p>参考 <a href="https://developers.openai.com/codex/skills/" target="_blank" rel="noopener noreferrer">Codex 技能</a>、<a href="https://developers.openai.com/codex/plugins/" target="_blank" rel="noopener noreferrer">插件说明</a>、<a href="https://developers.openai.com/codex/config-reference/" target="_blank" rel="noopener noreferrer">配置参考</a>与 <a href="https://github.com/vercel-labs/skills/blob/97dc068369c333513f644050f39315cb745d73d4/docs/commands.md" target="_blank" rel="noopener noreferrer">Skills CLI 文档</a>。链接需要网络，检索与生成提示词可离线使用。</p>
-    <h3>在手机上使用</h3>
-    <p>在手机浏览器打开在线手册。iPhone 可在 Safari 的分享菜单选择「添加到主屏幕」，Android 可在浏览器菜单中找同名选项。电脑和手机使用同一个网址，收藏和复制记录各自保存在本机。</p>
+    </details>
     <h3>使用范围与隐私</h3>
-    <p>本页仅复制文字，不会运行技能或更改 Codex。部分原始流程依赖 Cursor、特定角色或本机工具，能否执行取决于当前环境与授权。手动路由 pstack-router 属于个人配置，未计入插件清单。</p>
+    <p>本页仅复制文字，不会运行技能或更改 Codex。部分原始流程依赖 Cursor、特定角色或本机工具，能否执行取决于当前环境与授权。</p>
     <p id="storageInfo"></p>
-    <h3>快捷键</h3>
-    <p class="keys"><kbd>/</kbd> 搜索　<kbd>Enter</kbd> 查看首项　<kbd>Esc</kbd> 关闭或清空　编辑时按 <kbd>Ctrl / ⌘ + Enter</kbd> 复制</p>
-    <div class="credit">个人中文手册 · 根据各项目公开资料独立整理 · 非官方产品</div>
+    <h3 class="keys">快捷键</h3>
+    <p class="keys"><kbd>/</kbd> 或 <kbd>Ctrl / ⌘ + K</kbd> 搜索　<kbd>↑ ↓</kbd> 选结果　<kbd>Enter</kbd> 看详情　<kbd>Esc</kbd> 关闭或清空　编辑时按 <kbd>Ctrl / ⌘ + Enter</kbd> 复制</p>
+    <div class="credit">Skill Atlas · 根据各项目公开资料独立整理 · 非官方产品</div>
   </div>
 </dialog>
 <dialog id="fallback" aria-label="手动复制">
@@ -133,7 +206,7 @@
   <div class="guideBody"><p>浏览器未允许自动复制。请按 Ctrl+C 或长按选中的文字复制。</p><textarea readonly id="manual" rows="6" aria-label="待复制的指令"></textarea></div>
 </dialog>
 <div id="toast" role="status" aria-live="polite" hidden></div>
-<noscript>请在浏览器中启用 JavaScript 以检索 Skills 手册。</noscript>
+<noscript>请在浏览器中启用 JavaScript 以检索 Skill Atlas。</noscript>
 <script>
 'use strict';
 /*DATA*/

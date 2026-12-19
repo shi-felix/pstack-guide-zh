@@ -44,24 +44,34 @@ export function orderChoices(group,first=[]) {
 }
 
 // Shared by the page and the tests. Keep source identification separate from broad keyword matching.
-export function createFinder({catalog,categories,sources,groups,intents,featured}) {
+export function createFinder({catalog,categories,sources,groups,intents,featured,sections={}}) {
   const library=new Map(catalog.map(s=>[s.id,s]));
   const byGroup=new Map(groups.map(g=>[g.id,g]));
-  const repoNames=Object.entries(sources).flatMap(([source,repo])=>{
-    const aliases=[repo.label,repo.repo,repo.plugin,repo.repo.split('/')[0],repo.root];
+  const repoAliases=new Map();
+  for(const [source,repo] of Object.entries(sources)){
+    const aliases=[source,repo.label,repo.repo,repo.plugin,repo.repo.split('/')[0],repo.root,repo.short];
     if(source==='matt') aliases.push('Matt Pocock Skills','Matt');
     if(source==='karpathy') aliases.push('karpathy','andrej-karpathy-skills');
     if(source==='addy') aliases.push('Addy Osmani','Addy');
-    return [...new Set(aliases.filter(Boolean).map(norm))].map(alias=>({source,alias}));
-  }).sort((a,b)=>b.alias.length-a.alias.length);
+    for(const alias of aliases.filter(Boolean).map(norm)){
+      if(!repoAliases.has(alias))repoAliases.set(alias,new Set());
+      repoAliases.get(alias).add(source);
+    }
+  }
+  const repoNames=[...repoAliases.keys()].sort((a,b)=>b.length-a.length);
+  const direct=new Map(),names=new Set(),concepts=new Map(groups.map(g=>[norm(g.title),g]));
   const lookup=buildLookup(catalog,categories);
   const rows=catalog.map((s,i)=>{
     const source=sources[s.source];
     const handles=[s.id,source.repo+'/'+s.slug,source.plugin&&source.plugin+':'+s.slug,source.label+' '+s.slug];
     if(s.kind==='playbook')handles.push(s.slug+' Playbook','pstack '+s.slug+' Playbook');
     if(s.kind==='principle')handles.push(s.slug.slice(10),'pstack '+s.slug.slice(10));
+    const base='https://github.com/'+source.repo;
+    handles.push(base+'/blob/'+source.rev+'/'+s.path,base+'/tree/'+source.rev+'/'+s.path.replace(/\/SKILL.md$/,''));
+    for(const handle of handles.filter(Boolean).map(norm))direct.set(handle,s);
+    names.add(lookup[i].name);names.add(lookup[i].id);
     const extra=[s.output,s.prompt,...s.flow,s.problem,s.kind,s.path].map(norm);
-    return {s,v:lookup[i],handles:handles.filter(Boolean).map(norm),extra};
+    return {s,v:lookup[i],extra};
   });
   const objects=new Set(['接口','api','前端','ui','后端','这段代码','项目','架构','代码库','页面','日志','git','分支','token']);
   const patterns=intents.flatMap(([scene,terms,first=[],plain=false])=>
@@ -71,6 +81,15 @@ export function createFinder({catalog,categories,sources,groups,intents,featured
         weight:parts.length===1&&objects.has(parts[0])?1:parts.join('').length+parts.length-1};
     }));
   const defaults=[...featured.map(id=>library.get(id)),...catalog.filter(s=>!featured.includes(s.id)).sort((a,b)=>a.level-b.level)];
+  const suggestions=new Map();
+  for(const s of catalog)for(const text of [s.slug,...s.keys.split(' '),sources[s.source].label]){
+    const key=norm(text);
+    if(/^[a-z0-9]{4,60}$/.test(key))suggestions.set(key,text);
+  }
+  function suggest(compact) {
+    if(!/^[a-z0-9]{4,60}$/.test(compact))return;
+    for(const [key,text] of suggestions)if(oneEditAway(key,compact))return text;
+  }
   function matchIntent(q) {
     let best;
     for(const rule of patterns) {
@@ -88,35 +107,38 @@ export function createFinder({catalog,categories,sources,groups,intents,featured
     const input=query.trim().normalize('NFKC'),compact=norm(input);
     if(!compact&&!scene) return {items:defaults,choices:[]};
     const kind=Object.keys(kinds).find(k=>norm(k)===compact||norm(kinds[k])===compact);
-    if(!scene&&kind&&kind!=='skill'&&kind!=='agent')return {items:defaults.filter(s=>s.kind===kind),choices:[]};
-    const selectedGroup=byGroup.get(scene)||groups.find(g=>norm(g.title)===compact);
+    if(!scene&&kind&&kind!=='agent')return {items:defaults.filter(s=>s.kind===kind),choices:[]};
+    const section=Object.keys(sections).find(k=>norm(sections[k][0])===compact);
+    if(!scene&&section)return {items:defaults.filter(s=>s.section===section),choices:[]};
+    const selectedGroup=byGroup.get(scene)||concepts.get(compact);
     if(selectedGroup) return {items:selectedGroup.choices.map(c=>library.get(c.id)),group:selectedGroup,choices:selectedGroup.choices};
-    const handle=rows.find(r=>r.handles.includes(compact));
-    if(handle) return {items:[handle.s],choices:[]};
+    const handle=direct.get(compact);
+    if(handle) return {items:[handle],choices:[]};
     const about=/(怎么用|如何用|怎么使用|如何使用|怎么调用|如何调用|入门|用法)/.test(compact);
-    const repo=repoNames.find(r=>compact===r.alias)||
-      repoNames.find(r=>(compact.startsWith(r.alias)||about&&compact.endsWith(r.alias))&&r.alias.length>=4&&!rows.some(x=>x.v.id===compact));
-    const remainder=repo?compact.replace(repo.alias,''):compact;
+    const alias=repoAliases.has(compact)?compact:!names.has(compact)&&repoNames.find(key=>
+      key.length>=4&&(compact.startsWith(key)||about&&compact.endsWith(key)));
+    const repo=repoAliases.get(alias);
+    const remainder=repo?compact.replace(alias,''):compact;
     if(repo&&!remainder){
-      const items=defaults.filter(s=>s.source===repo.source);
+      const items=defaults.filter(s=>repo.has(s.source));
       items.sort((a,b)=>Number(norm(b.slug)===compact)-Number(norm(a.slug)===compact));
       return {items,choices:[]};
     }
     if(repo&&about&&remainder.replace(/怎么用|如何用|怎么使用|如何使用|怎么调用|如何调用|入门|用法|请问|我想知道|插件|这个/g,'')===''){
-      const intro={pstack:'poteto-help',matt:'ask-matt',pony:'ponytail',karpathy:'karpathy-guidelines'}[repo.source];
-      const items=defaults.filter(s=>s.source===repo.source);
+      const intro={pstack:'poteto-help',matt:'ask-matt',pony:'ponytail',karpathy:'karpathy-guidelines'}[[...repo][0]];
+      const items=defaults.filter(s=>repo.has(s.source));
       if(intro)items.sort((a,b)=>Number(b.slug===intro)-Number(a.slug===intro));
       return {items,choices:[]};
     }
     const plan=searchPlan(repo?remainder:input);
     const intent=matchIntent(remainder)||(repo&&matchIntent(compact));
-    const hasName=rows.some(({v})=>v.name===remainder||v.id===remainder);
+    const hasName=names.has(remainder);
     const group=intent?.group;
     const ordered=group?orderChoices(group,intent.first):[];
     const ranked=new Map(ordered.map((c,i)=>[c.id,i]));
     const matches=[];
     for(const {s,v,extra} of rows) {
-      if(repo&&s.source!==repo.source)continue;
+      if(repo&&!repo.has(s.source))continue;
       let score=relevance(v,plan);
       if(plan.key.length>1&&extra.some(field=>field.includes(plan.key)))score=Math.max(score,100);
       const rank=ranked.get(s.id);
@@ -128,6 +150,17 @@ export function createFinder({catalog,categories,sources,groups,intents,featured
     matches.sort((a,b)=>b.score-a.score||a.s.level-b.s.level);
     const items=matches.map(m=>m.s);
     const choices=items.filter(s=>ranked.has(s.id)).map(s=>ordered[ranked.get(s.id)]);
-    return {items,group:choices.length>=2&&choices[0].id===items[0].id?group:undefined,choices,plain:!!intent?.plain};
+    return {items,group:choices.length>=2&&choices[0].id===items[0].id?group:undefined,choices,plain:!!intent?.plain,
+      suggestion:items.length?undefined:suggest(compact)};
   };
+}
+
+// Offer a correction instead of silently substituting a different command.
+export function oneEditAway(a,b) {
+  if(Math.abs(a.length-b.length)>1)return false;
+  let i=0;
+  while(i<a.length&&a[i]===b[i])i++;
+  if(a.length!==b.length)return a.length>b.length?a.slice(i+1)===b.slice(i):a.slice(i)===b.slice(i+1);
+  return i<a.length&&(a.slice(i+1)===b.slice(i+1)||
+    (a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2)));
 }

@@ -1,9 +1,10 @@
 // Optional. The offline build has no dependencies. Point PLAYWRIGHT_CORE at an existing installation.
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
-import {catalog,featured,sources} from '../src/guide.mjs';
+import {catalog,featured,sources,additions,sections} from '../src/guide.mjs';
+import {pageSize} from '../src/library.mjs';
 import {groups} from '../src/scenes.mjs';
-import {makePrompt,commands} from '../src/invoke.mjs';
+import {makePrompt,commands,sourceLinks} from '../src/invoke.mjs';
 
 const require=createRequire(import.meta.url);
 const pw=require(process.env.PLAYWRIGHT_CORE||'playwright-core');
@@ -52,7 +53,7 @@ async function desktop() {
   const click=q=>el(q).click();
   const search=text=>el('#query').fill(text);
   assert.equal(await count(page),featured.length);
-  assert.equal(await el('#query').getAttribute('placeholder'),'你现在想做什么？');
+  assert.equal(await el('#query').getAttribute('placeholder'),'描述你的任务，或搜索技能名称');
   await page.keyboard.press('/');
   assert(await page.evaluate(()=>document.activeElement.id==='query'));
   await search('这个 Bug 很难复现');
@@ -139,17 +140,35 @@ async function desktop() {
   assert.equal(await first(page),'pstack:how');
   await click('#home');
   await click('#switchList');
+  assert.equal(await count(page),pageSize);
+  await click('#nextPage');
+  assert.equal(await count(page),pageSize*2);
+  await click('#showAll');
   assert.equal(await count(page),catalog.length);
+  assert.equal(await page.locator('#sections [data-section]').count(),Object.keys(sections).length+1);
+  await click('#openFacets');
   await click('[data-facet="source"][data-value="matt"]');
   await click('[data-facet="source"][data-value="super"]');
+  await click('#applyFilters');
+  await page.waitForFunction(()=>document.querySelectorAll('[data-remove="source"]').length===2);
+  await click('#nextPage');
   assert.equal(await count(page),catalog.filter(x=>['matt','super'].includes(x.source)).length);
-  await el('#category').selectOption('debug');
+  await click('#openFacets');
+  await click('[data-facet="category"][data-value="debug"]');
+  await click('#applyFilters');
+  await page.waitForFunction(()=>document.querySelector('[data-remove="category"]'));
   const filtered=await page.locator('#list article').evaluateAll(els=>els.map(el=>el.dataset.id));
   assert(filtered.includes('matt:diagnosing-bugs')&&filtered.includes('super:systematic-debugging'));
+  await click('#openFacets');
   await click('[data-facet="load"][data-value="env"]');
+  await click('#applyFilters');
+  await page.waitForFunction(()=>document.querySelector('[data-remove="load"]'));
   assert.equal(await first(page),'matt:diagnosing-bugs');
   await click('[data-remove="all"]');
+  await click('#openFacets');
   await el('#type').selectOption('playbook');
+  await click('#applyFilters');
+  await page.waitForFunction(()=>document.querySelector('[data-remove="type"]'));
   assert.equal(await count(page),22);
   await el('#order').selectOption('az');
   assert.equal(await first(page),'pstack:authoring-a-skill');
@@ -161,7 +180,11 @@ async function desktop() {
   await search('xxyyqq98765');
   assert(await el('#empty').isVisible());
   await click('#empty [data-home]');
+  await click('#showAll');
   assert.equal(await count(page),catalog.length);
+  await click('#newTab');
+  await click('#nextPage');
+  assert.equal(await count(page),additions.length);
   await click('#topics [data-scenes]');
   assert.equal(await page.locator('#sceneList button').count(),groups.length);
   await click('[data-scene="tdd"]');
@@ -192,7 +215,7 @@ async function desktop() {
   assert.equal(await first(page),'addy:shipping-and-launch');
   await click('#home');
   await click('#help');
-  assert.equal(await page.locator('#sourceGuide a').count(),6);
+  assert.equal(await page.locator('#sourceGuide a').count(),Object.keys(sources).length);
   await key(page);
   await page.context().close();
   console.log(engine,'桌面搜索、复制、草稿、收藏迁移、组合筛选、场景和自由对比通过');
@@ -228,9 +251,12 @@ async function mobile() {
   await tap('#compare [data-dismiss]');
   await tap('#home');
   await tap('#openFacets');
+  await tap('[data-panel="source"]');
   await tap('[data-facet="source"][data-value="pstack"]');
+  await tap('[data-panel="category"]');
   await tap('[data-facet="category"][data-value="principle"]');
   await tap('#applyFilters');
+  await page.waitForFunction(()=>document.querySelector('[data-remove="category"]'));
   assert.equal(await count(page),24);
   await tap('#rows');
   await noOverflow(page,'手机列表');
@@ -243,6 +269,7 @@ async function sizes() {
   const page=await open(1280,800);
   const click=s=>page.locator(s).first().click();
   await click('#switchList');
+  await click('#showAll');
   for(const [width,height] of [[320,640],[360,780],[390,844],[430,932],[650,850],[720,920],[768,1024],[844,390],[930,990],[968,690],[1121,750],[1251,825],[1366,768],[1440,1024]]) {
     await page.setViewportSize({width,height});
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
@@ -255,8 +282,13 @@ async function sizes() {
     await key(page);
     await click('#compareBtn');
     for(const id of ['pstack:tdd','matt:tdd','super:test-driven-development','addy:test-driven-development']){
-      await page.locator('#addCompare').selectOption(id);
+      if(width<=760){
+        if(await page.locator('#compareMore').isVisible())await click('#compareMore');
+        await page.locator('#compareQuery').fill(id);
+        await click('#candidates [data-pick="'+id+'"]');
+      }else await page.locator('#addCompare').selectOption(id);
     }
+    assert.equal(await page.locator('#compareCards article').count(),4);
     await noOverflow(page,'对比 '+width);
     const body=page.locator(width<=760?'#compareCards':'.tableWrap');
     assert((await body.boundingBox()).height>130,'对比空间不足 '+width);
@@ -266,10 +298,189 @@ async function sizes() {
   await page.context().close();
   console.log(engine,'14 种视口的卡片、列表、详情、四项对比无页面横向溢出');
 }
+async function discovery(){
+  const page=await open(1366,820);
+  const el=s=>page.locator(s).first();
+  const click=s=>el(s).click();
+  await page.keyboard.press('Control+k');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'query');
+  await el('#query').fill('gill-me');
+  await click('#empty [data-topic]');
+  assert.equal(await first(page),'matt:grill-me');
+  await el('#query').fill('TDD');
+  await el('#query').press('ArrowDown');
+  await el('#query').press('ArrowDown');
+  await page.keyboard.press('Enter');
+  assert.equal(await el('#dialogTitle').textContent(),byId.get('matt:tdd').name);
+  await key(page);
+  await click('#home');
+  await click('[data-section=sales]');
+  assert.equal(await count(page),catalog.filter(s=>s.section==='sales').length);
+  await click('#openFacets');
+  await click('[data-facet=category][data-value=writing]');
+  await key(page);
+  await click('#openFacets');
+  assert.equal(await el('[data-facet=category][data-value=writing]').getAttribute('aria-pressed'),'false');
+  await key(page);
+  await click('#home');
+  await click('#openRepos');
+  await el('#repoQuery').fill('vercel');
+  assert.equal(await page.locator('#repos button:visible').count(),1);
+  await click('#repos button:visible');
+  await click('#applyFilters');
+  await el('[data-remove=source]').waitFor();
+  assert.equal(await count(page),catalog.filter(s=>s.source==='vercel').length);
+  await click('nav [data-scenes]');
+  await el('#sceneSection').selectOption('office');
+  await el('#sceneQuery').fill('知识库');
+  assert.equal(await page.locator('#sceneList button').count(),1);
+  await el('#sceneQuery').press('Enter');
+  assert.equal(await first(page),'obsidian:obsidian-markdown');
+  await click('#compareBtn');
+  for(const q of ['销售复盘','拜访客户']){
+    await el('#compareQuery').fill(q);
+    await el('#compareQuery').press('Enter');
+  }
+  const compared=await page.locator('#compare thead [data-show]').evaluateAll(buttons=>buttons.map(b=>b.dataset.show));
+  assert.deepEqual(compared,['sales:win-loss-review','sales:call-prep']);
+  await page.context().close();
+  console.log(engine,'按键浏览、拼写建议、筛选取消、来源检索、场景分类和对比搜索通过');
+}
+async function favorites(){
+  const page=await open(1280,830);
+  const el=s=>page.locator(s).first();
+  const click=s=>el(s).click();
+  const submit=async name=>{await el('#folderName').fill(name);await el('#folderName').press('Enter');};
+  await el('#query').fill('客户说太贵了');
+  await click('#list .open');
+  await el('#task').fill('私密草稿不应导出');
+  await click('#detail [data-organize]');
+  await el('#shortcut').fill('练习报价');
+  await submit('客户沟通');
+  await click('#detail [data-copy]');
+  await key(page);
+  await click('#saved');
+  await click('#folders [data-folder="1"]');
+  assert.equal(await first(page),'sales:handle-objection');
+  await click('#list .fileIn');
+  assert(await el('.folderChecks input').isChecked());
+  await submit('客户沟通');
+  assert.match(await el('#folderError').textContent(),/已经使用/);
+  await submit('周会');
+  await click('#list [data-star]');
+  assert.equal(await count(page),0);
+  await click('#toast button');
+  assert.equal(await count(page),1);
+  await click('#folders [data-folder="2"]');
+  assert.equal(await count(page),1);
+  await click('#editFolder');
+  await submit('<img src=x> 例会');
+  assert.equal(await page.locator('#folders img').count(),0);
+  await click('#backup');
+  const [download]=await Promise.all([page.waitForEvent('download'),click('#download')]);
+  const stream=await download.createReadStream();
+  const pieces=[];
+  for await(const chunk of stream)pieces.push(chunk);
+  const buffer=Buffer.concat(pieces);
+  const content=buffer.toString('utf8');
+  const snapshot=JSON.parse(content);
+  assert.deepEqual(snapshot.saved,['sales:handle-objection']);
+  assert.equal(snapshot.aliases['sales:handle-objection'],'练习报价');
+  assert.equal(snapshot.folders.length,2);
+  assert(!content.includes('太贵')&&!content.includes('私密草稿')&&!content.includes('frequency'));
+  await key(page);
+  await click('#editFolder');await click('#deleteFolder');await click('#organize .danger');
+  assert.equal(await first(page),'sales:handle-objection');
+  await click('#home');
+  await el('#order').selectOption('frequent');
+  assert.equal(await first(page),'sales:handle-objection');
+  await click('#recent');await click('#clearRecent');await click('#organize .danger');
+  assert.equal(await count(page),0);
+  await page.reload();await click('#saved');
+  assert.equal(await first(page),'sales:handle-objection');
+  await page.context().close();
+  const target=await open(360,780,{touch:true});
+  await target.locator('#saved').tap();await target.locator('#backup').tap();
+  const upload=buf=>target.locator('#backupFile').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:buf});
+  await upload(Buffer.from('{"bad":true}'));
+  await target.waitForFunction(()=>document.querySelector('#importStatus').textContent.includes('无法'));
+  assert(await target.locator('#merge').isHidden());
+  await upload(buffer);
+  await target.locator('#merge').waitFor();
+  assert.equal(await count(target),0,'导入预览不能改变已有收藏');
+  await target.locator('#merge').tap();
+  await key(target);await target.reload();
+  await target.locator('#query').fill('练习报价');
+  assert.equal(await first(target),'sales:handle-objection');
+  assert.match(await target.locator('#list .item').first().textContent(),/快捷词.*练习报价/);
+  await target.locator('#saved').tap();
+  assert.equal(await first(target),'sales:handle-objection');
+  assert.equal(await target.locator('#folders [data-folder]').count(),3);
+  assert.equal(await target.locator('#folders img').count(),0);
+  await noOverflow(target,'导入收藏');
+  await target.context().close();
+  console.log(engine,'多收藏夹、撤销、改名、导出、跨浏览器上下文导入、隐私与清除记录通过');
+}
+async function fullCatalog(){
+  const page=await open(1240,824);
+  await page.locator('#switchList').click();
+  await page.locator('#showAll').click();
+  const failures=await page.evaluate(async({entries,scenes})=>{
+    const one=s=>document.querySelector(s);
+    const problems=[];
+    const close=async selector=>{
+      const box=one(selector);
+      const closed=new Promise(resolve=>box.addEventListener('close',resolve,{once:true}));
+      box.querySelector('[data-dismiss]').click();
+      await closed;
+    };
+    for(const {id,name,link,short,full,task,cmd} of entries){
+      one('#list [data-show="'+id+'"]').click();
+      if(!one('#detail').open||one('#dialogTitle').textContent!==name)problems.push(id+' 标题');
+      if(![...document.querySelectorAll('#detail a')].some(a=>a.href===link))problems.push(id+' 来源');
+      if(/undefined|\[object Object\]/.test(one('#detail').innerText))problems.push(id+' 详情');
+      if(one('#preview').value!==short)problems.push(id+' 精简版');
+      one('[data-mode=full]').click();
+      if(one('#preview').value!==full)problems.push(id+' 完整版');
+      one('#detail .promptPanel [data-example]').click();
+      if(one('#task').value!==task||!one('#preview').value.endsWith(task.trim()))problems.push(id+' 示例');
+      const commands=[...document.querySelectorAll('#detail .commandRow code')].map(el=>el.textContent);
+      if(JSON.stringify(commands)!==JSON.stringify(cmd))problems.push(id+' 命令');
+      for(const el of document.querySelectorAll('#detail,#detail .actionBar,#detail .detailBody,#detail .promptPanel,#detail .facts')){
+        if(el.scrollWidth>el.clientWidth+2)problems.push(id+' 溢出 '+el.className);
+      }
+      one('#resetDraft').click();
+      if(one('#preview').value!==short||one('#task').value!=='')problems.push(id+' 重置');
+      await close('#detail');
+    }
+    for(const {id,choices} of scenes){
+      one('nav [data-scenes]').click();
+      one('#sceneList [data-scene="'+id+'"]').click();
+      const actual=[...document.querySelectorAll('#list article')].map(node=>node.dataset.id);
+      if(actual.join()!==choices.map(c=>c.id).join())problems.push(id+' 排序');
+      one('#recommendation [data-group-compare]').click();
+      if(document.querySelectorAll('#compare thead th').length!==choices.length+1)problems.push(id+' 列');
+      if(document.querySelectorAll('#compare tbody tr').length!==12)problems.push(id+' 对比维度');
+      if([...document.querySelectorAll('#compare tbody td')].some(td=>!td.innerText.trim()||td.innerText.includes('undefined')))problems.push(id+' 值');
+      await close('#compare');
+    }
+    return problems;
+  },{scenes:groups,entries:catalog.map(s=>({id:s.id,name:s.name,link:sourceLinks(s,sources[s.source]).file,
+    short:makePrompt(s,sources[s.source],byId),full:makePrompt(s,sources[s.source],byId,'',true),
+    task:s.prompt,cmd:Object.values(commands(s,sources[s.source]))}))});
+  assert.deepEqual(failures,[]);
+  await page.context().close();
+  console.log(engine,catalog.length,'项详情、来源与指令及',groups.length,'个场景的完整对比均通过');
+}
 try{
-  await desktop();
-  await mobile();
-  await sizes();
+  await discovery();
+  await favorites();
+  if(!process.argv.includes('--new-only')){
+    await desktop();
+    await mobile();
+    await sizes();
+  }
+  if(process.argv.includes('--catalog'))await fullCatalog();
   assert.deepEqual(errors,[]);
   assert.deepEqual(external,[],'离线页面不应主动请求外部资源');
 }finally{await browser.close();}

@@ -1,69 +1,62 @@
-# Skills 选择器 · AI 编程手册
+# Skill Atlas · 中文技能库
 
-**[打开在线手册](https://shi-felix.github.io/pstack-guide-zh/)** · [手机扫码](docs/phone.svg) · [下载离线版](https://github.com/shi-felix/pstack-guide-zh/raw/refs/heads/main/index.html)
+[打开网站](https://shi-felix.github.io/pstack-guide-zh/) · [手机扫码](docs/phone.svg) · [下载离线单页](https://github.com/shi-felix/pstack-guide-zh/raw/refs/heads/main/index.html) · [来源与核验](docs/verification.md)
 
-用一句中文描述任务，选一种合适的方法，复制到当前 Codex 会话。离线时用浏览器打开下载的 `index.html`，即可检索、查看中文说明、对比和生成提示词。
+用中文描述任务，选出适合这一轮的技能。看案例、比较方法、填好任务，再把指令粘贴到 Codex。
 
-在原有 pstack 手册的基础上，整合六个来源，收录 **101 个任务技能、24 条独立工程原则、22 份工作流、2 个 Agent 角色和 1 份 Hook 说明**。首页先展示 12 个常用入口，完整目录保留全部 60 篇原有 pstack 条目。可从 25 个主题中按场景查看取舍，或直接[预览手机对比界面](docs/mobile-compare.png)。
+收录 **13 个来源、180 项能力**，包括 131 个任务技能、24 条工程原则、22 份工作流、2 个角色和 1 份 Hook 说明。保留早期 pstack 手册的全部 60 项和旧收藏。网站和二维码始终指向上一次成功发布的版本。
 
-![桌面版首页](docs/preview.png)
+![Skill Atlas 的桌面发现页](docs/preview.png)
 
-## 用一次就能上手
+## 从一个任务开始
 
-1. 搜索“Bug 很难复现”“帮我写 PRD”或“代码太多”。可按来源、加载方式、类别、调用建议和能力类型缩小范围。
-2. 读首选理由，点「对比前三项」或「全组对比」。也可以在任意卡片上选 2～4 项自由对比。手机上用下拉框切换对比维度。
-3. 若搜索内容就是具体任务，勾选「将搜索内容带入任务」。点「复制智能调用」即可。也可以点详情，填入案例或自己的任务，修改精简版或完整版。空任务保留占位符。
-4. 粘贴到 Codex，检查任务对象、期望结果和权限后发送。浏览器只生成文字。由接收方核对本地来源、按需获取资料，并报告实际使用范围。
-
-按 `/` 聚焦搜索，`Enter` 打开首项，`Esc` 关闭窗口或清空输入。编辑任务或提示词时按 `Ctrl / ⌘ + Enter` 复制。浏览器拒绝自动复制时会显示可手动选取的内容。
-
-| 现在的问题 | 先看哪项 | 改选条件 |
+| 你想做的事 | 可以这样搜 | 先看什么 |
 | --- | --- | --- |
-| 不确定需求 | Matt 的 grill-me | 需要同步维护术语和决策时改用 grill-with-docs |
-| Bug 反复修不好 | Superpowers 的 systematic-debugging | 还无法稳定复现时先用 Matt 的 diagnosing-bugs |
-| AI 引入多余结构 | Ponytail 的 ponytail | 已经有一段工作正常的冗长代码时用 Agent Skills 的 code-simplification |
-| 想知道项目怎样运行 | pstack 的 how | 查历史动机时用 why |
-| 想做测试驱动开发 | 搜索 TDD 比较四种方法 | 修已知缺陷可用 pstack 的 tdd，需约定测试边界可用 Matt 的 tdd |
-| AI 说已经完成 | Superpowers 的 verification-before-completion | 需要真实页面操作时看 browser-testing-with-devtools 的环境要求 |
+| 理清新功能的范围 | 理清需求 | grill-me 适合逐轮讨论，已有共识时可直接转成规格 |
+| 定位反复出现的问题 | 一个 Bug 修了三次都没好 | 先复现并沿证据查因。无法稳定复现时改搜「偶发」 |
+| 改进旧页面 | 美化网页 | Impeccable 适合评审视觉与交互。只想定位不符合规范的代码时看 Vercel |
+| 准备客户沟通 | 客户说太贵了 | 先核对客户原话与可引用的证据，再拟回应 |
+| 把资料交付给同事 | 做课件、整理 Excel、合并 PDF | 分别看对应文件工具的依赖和验收步骤 |
+| 看清计划或系统 | 项目排期、画时序图 | 甘特图显示工期和依赖，时序图解释调用顺序 |
 
-## 使用边界
+- **第一次找**　首页精选 12 项。可按 10 个大类浏览，或打开「场景导航」从 35 组任务中选。检索覆盖中文名、上游标识、仓库名、完整调用名和固定版本的源文件链接。
+- **不知道怎么选**　用场景里的「对比前三项」或「全组对比」。也可从任意卡片选 2～4 项。手机上按维度切换，桌面上横向比较。搜索候选后按回车可以快速加入对比。
+- **准备使用**　点「复制指令」获得默认模板。点卡片可填任务、用示例、修改精简版或完整版。搜索内容要主动勾选才会带入。留空时保留占位符。粘贴后核对内容、工具和权限再发送。
+- **下次直接找**　点星标收藏。点文件夹图标可加入多个收藏夹，还能设快捷词。例如把商机盘点和周报都设为「周一」，下次直接搜「周一」。选择「常用优先」按本机复制次数排列。新收录的技能单独列在「新收录」。
 
-- 全部索引随页面提供。页面不会调用大模型、执行 Shell、扫描设备、自动安装或上传输入。访问来源链接、接收方获取远程资料需要网络。
-- 收藏、最近成功复制的条目标识、主题和视图保留在当前浏览器。兼容旧版 pstack 收藏和历史。切换设备、浏览器、文件位置或站点地址可能看到不同记录。搜索和草稿只在当前页面，刷新后清空。
-- 「智能调用」先核对本地匹配项。缺失时，已核实的技能入口使用固定提交的 [Skills CLI 临时获取](https://github.com/vercel-labs/skills/blob/97dc068369c333513f644050f39315cb745d73d4/docs/commands.md#skills-use)，不可用时按需读取对应的官方文件。没有完整依赖时必须说明降级。临时获取仍会产生上下文开销，CLI、npm 和 Git 也可能保留临时文件或缓存。
-- 原生名称取决于安装方式。Codex CLI 或 IDE 可用 `$` 或 `/skills` 核对可选名称。未启用的专用角色、MCP 或事件不能靠复制提示词激活。详见 [Codex 技能](https://developers.openai.com/codex/skills/)、[插件](https://developers.openai.com/codex/plugins/)与[配置](https://developers.openai.com/codex/config-reference/)。
-- 场景排序、优先级和开销是编辑判断。未对 GPT-6.3 Astra 做效果或用量跑分。完整收录依据、筛选理由及验证限制见[内容与核验记录](docs/verification.md)。
+<img src="docs/mobile.png" width="310" alt="手机版发现页和底部快捷搜索">　<img src="docs/mobile-compare.png" width="310" alt="手机深色模式下按维度比较">
 
-## 手机版和已发布版本
+按 `/` 或 `Ctrl / ⌘ + K` 搜索，`↑ ↓` 选结果，`Enter` 打开详情，`Esc` 关闭弹窗或清空搜索。在任务或预览框里按 `Ctrl / ⌘ + Enter` 可复制。浏览器拒绝写入剪贴板时，页面会显示可手动复制的选区。
 
-[GitHub Pages](https://shi-felix.github.io/pstack-guide-zh/) · [线上版本号](https://shi-felix.github.io/pstack-guide-zh/revision.txt) · [发布工作流](.github/workflows/pages.yml)
+## 手机、离线与个人数据
 
-二维码指向上一次成功发布的站点。本地修改不会自动改变线上版本。网页端可在手机浏览器菜单中添加到主屏幕。离线使用请传输单个 `index.html`，用支持 JavaScript 的浏览器打开。
+- **单手搜索**　点底部中间的放大镜，在目录深处也可以直接输入。按手机键盘的搜索键收起键盘，点左上角返回原位置。「发现」「收藏」「最近」分别保留本页的浏览进度。横屏时导航移到左侧。
+- **浏览与筛选**　右上方的列表按钮可切换紧凑视图。点「筛选」集中选择分类、细分用途、来源、调用条件和排序。点结果按钮才会生效，关闭或下拉标题栏可取消。
+- **对比与收藏**　在对比窗口搜索后点选候选项，用底部左右箭头或中间菜单切换 12 个维度。点星标后可直接分组，误取消时可撤销。
+- 网站版可添加到手机主屏幕。在「使用指南」中主动选择「保存离线副本」，支持 Service Worker 的浏览器会缓存本站的页面、目录和插画。新版下载后，关闭旧标签再打开。也可以把根目录的 `index.html` 传到另一台设备，用支持 JavaScript 的浏览器直接打开。
+- 收藏、收藏夹、个人快捷词、最近复制的条目标识、次数、主题和视图保留在当前浏览器。切换浏览器、设备、站点或本地文件路径可能会看到另一份记录。换设备时，从「我的收藏 → 备份与导入」导出 JSON，在新设备预览后合并。同名收藏夹合并，保留本机已设的快捷词。
+- 搜索词、任务和指令草稿只留在当前页面，刷新后清空。备份只包含收藏夹名称、快捷词和条目标识。网站版的技能链接只带公开条目标识。
+- 页面在本地匹配和生成文字，不执行技能、不自动安装、不调用模型，也不上传输入。点击外部来源或让助手获取缺少的资料需要网络。临时加载会占用上下文，工具可能保留缓存。
 
-<img src="docs/phone.svg" width="138" height="138" alt="打开已发布的 GitHub Pages 版本">
+## 调用与来源
 
-## 本地开发与验证
+指令先请当前会话核实本地能力、同名来源和依赖。遇到缺项时，已复核的入口可使用固定提交的 [Skills CLI](https://github.com/vercel-labs/skills/blob/97dc068369c333513f644050f39315cb745d73d4/docs/commands.md#skills-use) 临时读取。文件不完整时直接查阅上游固定版本。角色、Hook 和工作流不生成独立安装命令。原生名称取决于宿主和安装方式，详见 [Codex 技能](https://developers.openai.com/codex/skills/) 与 [插件](https://developers.openai.com/codex/plugins/)。
 
-构建与单元测试只用 Node.js 标准库，推荐 Node.js 24。源文件在 `src/`，请勿直接修改生成页。
+推荐顺序和开销为编辑判断。没有测量模型成功率或 Token 成本。实际执行仍取决于许可、项目、工具和用户授权。详见[核验记录](docs/verification.md)与 [pstack 许可](NOTICE-pstack.txt)。
+
+## 开发与维护
+
+Node.js 24 即可构建和运行单元测试，运行时没有第三方依赖。修改 `src/` 后重新生成离线页。
 
 ```sh
-node --test tools/search.test.mjs tools/guide.test.mjs
-node tools/build.mjs
+node --test tools/*.test.mjs
+node tools/build.mjs --site
 node tools/build.mjs --check
+node tools/preview.mjs
 ```
 
-| 文件 | 修改内容 |
-| --- | --- |
-| [guide.mjs](src/guide.mjs) | 来源、命名空间、固定提交、分类、首页精选与依赖整合 |
-| [catalog.mjs](src/catalog.mjs)、[pstack.mjs](src/pstack.mjs)、[workflows.mjs](src/workflows.mjs) | 原文条目、补充的执行边界、工作流与角色 |
-| [matt.mjs](src/matt.mjs)、[superpowers.mjs](src/superpowers.mjs)、[addy.mjs](src/addy.mjs)、[guidelines.mjs](src/guidelines.mjs) | 其他五个项目的中文说明、案例和依赖 |
-| [scenes.mjs](src/scenes.mjs)、[intents.mjs](src/intents.mjs) | 对比组、编辑理由、自然语言匹配与顺序调整 |
-| [search.mjs](src/search.mjs)、[invoke.mjs](src/invoke.mjs) | 本地检索与统一提示词生成 |
-| [template.html](src/template.html)、[app.js](src/app.js)、[style.css](src/style.css) | 页面、交互与响应式布局 |
-| [build.mjs](tools/build.mjs)、[validate.mjs](tools/validate.mjs) | 单文件打包、语法、字段、来源、依赖图和模板校验 |
-| [verify-cli.mjs](tools/verify-cli.mjs)、[cli-checks.json](src/cli-checks.json) | 可选的命令复核与固定版本获取记录 |
-| [browser-smoke.mjs](tools/browser-smoke.mjs) | 可选的真实浏览器回归，使用现有的 Playwright 安装 |
+预览地址为 [本机应用](http://127.0.0.1:4178/) 和 [手机交互预览](http://127.0.0.1:4178/phone)。后者可在电脑上切换四种尺寸，直接操作同一份构建。`node tools/preview.mjs 4180` 可以指定其他端口。仅监听本机回环地址。改完应用源码后重新构建并刷新即可。
 
-每个 ID 由来源键和上游标识组成，例如 `matt:tdd` 和 `pstack:tdd`。内部 ID 用于关联资料，实际调用要看详情中的宿主名称。把不可缺少的同仓依赖记入 `needs`，必要资源记入 `required`，按条件加载的资料留在 `conditional`。只在单向的必要依赖图中检查循环。替代选项与可选搭配可以相互指向。
+[维护指南](docs/maintenance.md)介绍来源包、搜索规则、个人数据、站点缓存和批量复核。推送或合并到 `main` 会触发 [Pages 工作流](.github/workflows/pages.yml)，先测试并对照已提交的单页，再发布网站版。可在[版本记录](https://shi-felix.github.io/pstack-guide-zh/revision.txt)查看上次发布的提交。
 
-推送或合并到 `main` 后，Pages 工作流会运行两组测试，重新构建并校验站点。源文件与离线版应一起更新。原有 pstack 的许可声明见 [NOTICE-pstack.txt](NOTICE-pstack.txt)。
+<img src="docs/phone.svg" width="130" alt="打开上次成功发布的 GitHub Pages 版本">

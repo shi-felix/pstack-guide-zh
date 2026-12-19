@@ -186,6 +186,102 @@
       "files": {
         "skills/karpathy-guidelines/SKILL.md": 0
       }
+    },
+    "impeccable": {
+      "repo": "pbakaus/impeccable",
+      "rev": "28f5b646621cecfd9b632d0064ca1f1bd9cb5076",
+      "date": "2026-12-19",
+      "remote": [
+        "impeccable"
+      ],
+      "files": {
+        ".agents/skills/impeccable/SKILL.md": 67
+      }
+    },
+    "vercel": {
+      "repo": "vercel-labs/agent-skills",
+      "rev": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "date": "2026-12-19",
+      "remote": [
+        "web-design-guidelines"
+      ],
+      "files": {
+        "skills/web-design-guidelines/SKILL.md": 1
+      }
+    },
+    "quality": {
+      "repo": "addyosmani/web-quality-skills",
+      "rev": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
+      "date": "2026-12-19",
+      "remote": [
+        "core-web-vitals"
+      ],
+      "files": {
+        "skills/web-quality-audit/SKILL.md": 1,
+        "skills/core-web-vitals/SKILL.md": 3,
+        "skills/seo/SKILL.md": 1
+      }
+    },
+    "anthro": {
+      "repo": "anthropics/skills",
+      "rev": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "date": "2026-12-19",
+      "remote": [
+        "internal-comms"
+      ],
+      "files": {
+        "skills/internal-comms/SKILL.md": 5,
+        "skills/docx/SKILL.md": 60,
+        "skills/xlsx/SKILL.md": 52,
+        "skills/pptx/SKILL.md": 57,
+        "skills/pdf/SKILL.md": 11
+      }
+    },
+    "sales": {
+      "repo": "anthropics/knowledge-work-plugins",
+      "rev": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "date": "2026-12-19",
+      "remote": [
+        "call-prep"
+      ],
+      "files": {
+        "sales/skills/call-prep/SKILL.md": 0,
+        "sales/skills/call-summary/SKILL.md": 0,
+        "sales/skills/pipeline-review/SKILL.md": 0,
+        "sales/skills/win-loss-review/SKILL.md": 0,
+        "sales/skills/handle-objection/SKILL.md": 0,
+        "sales/skills/competitive-intelligence/SKILL.md": 0,
+        "sales/skills/create-an-asset/SKILL.md": 0
+      }
+    },
+    "obsidian": {
+      "repo": "obsidianmd/obsidian-skills",
+      "rev": "43d0e1faa2c671b07264cfd5e2406d6f5745eba5",
+      "date": "2026-12-19",
+      "remote": [
+        "obsidian-markdown"
+      ],
+      "files": {
+        "plugins/obsidian/skills/obsidian-markdown/SKILL.md": 3,
+        "plugins/obsidian/skills/obsidian-bases/SKILL.md": 1,
+        "plugins/obsidian/skills/json-canvas/SKILL.md": 1
+      }
+    },
+    "oai": {
+      "repo": "openai/plugins",
+      "rev": "9eb71b6f05d57134d5f7ec35875f9e6bf0338eb4",
+      "date": "2026-12-19",
+      "remote": [
+        "gantt-chart-visualization"
+      ],
+      "files": {
+        "plugins/build-web-data-visualization/skills/visualization-strategy-and-critique/SKILL.md": 5,
+        "plugins/build-web-data-visualization/skills/dashboards-and-real-time-visualization/SKILL.md": 5,
+        "plugins/build-web-data-visualization/skills/gantt-chart-visualization/SKILL.md": 7,
+        "plugins/build-web-data-visualization/skills/uml-and-software-architecture-visualization/SKILL.md": 6,
+        "plugins/build-web-data-visualization/skills/statistical-and-uncertainty-visualization/SKILL.md": 5,
+        "plugins/build-web-data-visualization/skills/testing-data-visualizations/SKILL.md": 7
+      }
     }
   }
 }

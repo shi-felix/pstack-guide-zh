@@ -1,7 +1,8 @@
+import {packs} from './packs.mjs';
 // Each whitespace-delimited expression is an alternative. "+" requires all its parts, in any order.
 // Specific expressions beat generic ones. Overrides move choices to the front of the same comparison.
-export const intents = [
-  ['clarify','需求梳理 梳理需求 问清楚+需求 确认需求 需求+不确定 不知道+要做什么 产品思路 需求+模棱两可 clarify requirements'],
+const originalIntents = [
+  ['clarify','理清需求 理清思路 需求梳理 梳理需求 问清楚+需求 确认需求 需求+不确定 不知道+要做什么 产品思路 需求+模棱两可 clarify requirements'],
   ['read','接手+项目 刚接手 仓库+怎么读 从哪+读+仓库 代码库+解释 系统+如何运作 代码+怎么跑 代码库+熟悉 项目+如何运行 运行原理 阅读项目 分析项目 项目结构 熟悉仓库 梳理调用 看懂项目 代码导读 陌生代码库 看代码 上手项目 读懂代码库'],
   ['read','当年+为什么 为什么+这么做 这样做+为什么 为什么+选型 为什么+选了',['pstack:why']],
   ['plan','需求+拆成 拆成+开发任务 拆成几步 多个需求 任务分配 实施步骤 开发清单 任务分组 计划怎么做'],
@@ -152,3 +153,4 @@ export const intents = [
   ['formal','TLA+ Lean4 证明路径',['pstack:statechart']],
   ['guide','怎么选pstack pstack怎么用 选pstack']
 ];
+export const intents=[...originalIntents,...packs.flatMap(p=>p.intents)];

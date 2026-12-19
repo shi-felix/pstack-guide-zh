@@ -10,19 +10,25 @@ import {cliVersion,selectorFor} from '../src/invoke.mjs';
 import {verifyUpstreams} from './validate.mjs';
 
 const [root,cliPath,...flags]=process.argv.slice(2);
-assert(root&&cliPath,'用法 node tools/verify-cli.mjs <上游快照根目录> <skills/bin/cli.mjs> [--online-samples] [--record]');
+assert(root&&cliPath,'用法 node tools/verify-cli.mjs <上游快照根目录> <skills/bin/cli.mjs> [--sources=key1,key2] [--online-samples] [--record]');
 const online=flags.includes('--online-samples');
 const record=flags.includes('--record');
+const selection=flags.find(x=>x.startsWith('--sources='))?.slice('--sources='.length).split(',');
+for(const key of selection||[])assert(Object.hasOwn(sources,key),'未知来源 '+key);
 assert(!record||online,'写入核实清单前需要完成联网抽查');
 const cli=resolve(cliPath);
 const git=(dir,...args)=>execFileSync('git',['-C',dir,...args],{encoding:'utf8'}).trim();
 const normalize=value=>value.replaceAll('\r\n','\n').trim();
 const read=file=>normalize(readFileSync(file,'utf8'));
-verifyUpstreams({sources,catalog},root);
+const selectedSources=selection?Object.fromEntries(selection.map(key=>[key,sources[key]])):sources;
+verifyUpstreams({sources:selectedSources,catalog},root);
+const dest=new URL('../src/cli-checks.json',import.meta.url);
+const checked=selection&&record?JSON.parse(read(dest)):{version:cliVersion,repositories:{}};
+assert.equal(checked.version,cliVersion,'CLI 版本改变，请完整复核所有来源');
 const scratchRoot=resolve(tmpdir());
 const temp=resolve(mkdtempSync(join(scratchRoot,'guide-check-')));
-const checked={version:cliVersion,repositories:{}};
-const env={...process.env,DO_NOT_TRACK:'1',DISABLE_TELEMETRY:'1',GIT_TERMINAL_PROMPT:'0',
+const env={...process.env,DO_NOT_TRACK:'1',DISABLE_TELEMETRY:'1',SKILLS_NO_CONFIG:'1',GIT_TERMINAL_PROMPT:'0',
+  GITHUB_TOKEN:'',GH_TOKEN:'',
   GIT_CONFIG_COUNT:'1',GIT_CONFIG_KEY_0:'credential.helper',GIT_CONFIG_VALUE_0:'',
   TMPDIR:temp,TEMP:temp,TMP:temp};
 function run(args,settings=env) {
@@ -33,7 +39,7 @@ function run(args,settings=env) {
 }
 try {
   assert.equal(run(['--version']),cliVersion);
-  for(const [key,src] of Object.entries(sources)){
+  for(const [key,src] of Object.entries(selectedSources)){
     const mirror=resolve(root,key);
     assert.equal(git(mirror,'status','--porcelain'),'','请使用干净的上游快照');
     const offline={...env,GIT_CONFIG_COUNT:'2',GIT_CONFIG_KEY_1:'url.'+pathToFileURL(mirror).href+'.insteadOf',
@@ -49,14 +55,27 @@ try {
       const output=run(args,offline);
       matchText(output);
       const extras=tracked.filter(path=>path.startsWith(dirname(s.path)+'/')&&path!==s.path);
+      const missing=[];
       if(extras.length) {
         const copy=output.match(/downloaded to:\s*([^\n]+)/)?.[1].trim();
         assert(copy&&relative(temp,copy).split(/[\\/]/)[0].startsWith('skills-use-'),s.id);
         for(const extra of extras){
           const copied=join(copy,relative(dirname(s.path),extra));
+          if(s.fileOnly&&extra===dirname(s.path)+'/'+s.fileOnly&&!existsSync(copied)){
+            missing.push(extra);
+            continue;
+          }
           assert(existsSync(copied),extra);
           assert.equal(read(copied),read(join(mirror,extra)),extra);
         }
+      }
+      // A deliberately unavailable command must reproduce its exact omission. It never receives a positive record.
+      if(s.fileOnly){
+        assert.equal(s.fileOnly,'metadata.json');
+        assert.deepEqual(missing,[dirname(s.path)+'/'+s.fileOnly],s.id+' 请重新核对 CLI 缺失范围');
+        assert(!s.cli&&!src.remote.includes(s.slug));
+        console.log(s.id+' 仅使用原文件，CLI 缺少 '+missing[0]);
+        continue;
       }
       rows.files[s.path]=extras.length;
       if(online&&src.remote.includes(s.slug)){
@@ -66,7 +85,10 @@ try {
     }
     console.log(src.label,Object.keys(rows.files).length+' 个入口',Object.values(rows.files).reduce((a,b)=>a+b,0)+' 个随附文件',rows.remote.length+' 个联网样本');
   }
-  if(record)writeFileSync(new URL('../src/cli-checks.json',import.meta.url),JSON.stringify(checked,null,2)+'\n');
+  if(record){
+    checked.repositories=Object.fromEntries(Object.keys(sources).filter(k=>checked.repositories[k]).map(k=>[k,checked.repositories[k]]));
+    writeFileSync(dest,JSON.stringify(checked,null,2)+'\n');
+  }
 }finally{
   // Only remove the isolated scratch directory created by this process.
   assert(dirname(temp)===scratchRoot&&/^guide-check-[a-zA-Z0-9]{6}$/.test(basename(temp)));

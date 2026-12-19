@@ -1,0 +1,113 @@
+@media(min-width:981px) and (max-height:820px){
+  :root{--head:64px}
+  .hero{margin-block:19px 22px}
+  .brief{padding-block:25px}
+  h1{font-size:33px}
+  .searchBox{margin-block:18px 12px;min-height:50px}
+  .searchBox input{height:48px}
+  .bar{margin-bottom:14px}
+  .item{padding-block:16px 12px}
+  .item p{margin-block:12px}
+}
+@media(max-width:1260px){
+  :root{--gap:14px}
+  .wrap{width:94%}
+  main{gap:23px;grid-template-columns:173px minmax(0,1fr)}
+  .item{padding:16px 15px 12px}
+  .itemHead{gap:10px}
+  .itemFoot{gap:9px}
+  .item .copy{padding-inline:9px}
+  .badge{width:40px;height:40px}
+  .badge .icon{width:22px;height:22px}
+  .item h3,.open{font-size:15px}
+  .rows .item{grid-template-columns:minmax(185px,1fr) minmax(140px,1.3fr) auto;gap:12px;padding-inline:14px}
+  .rows .itemFoot{gap:8px}
+  .topbar:has(.pinned:not([hidden])) .wide{display:none}
+  .topbar:has(.pinned:not([hidden])){gap:22px}
+}
+@media(max-width:1130px){
+  :root{--head:64px}
+  .topbar{gap:32px}
+  nav{gap:17px}
+  nav button{font-size:14px}
+  .wide{display:none}
+  #list:not(.rows){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .item{padding:18px 19px 14px}
+  .item h3,.open{font-size:16px}
+  .brief{padding-left:28px}
+  #topics{gap:6px}
+  #topics button{padding-inline:10px}
+  .rows .origin{display:none}
+  #recommendation{grid-template-columns:minmax(0,1fr)}
+  .recActions{grid-row:auto;grid-column:1;margin-top:5px}
+}
+@media(max-width:980px){
+  :root{--head:62px}
+  html{scrollbar-gutter:auto}
+  .topbar{gap:26px}
+  .brand b{font-size:22px}
+  .mark{width:36px}
+  .brand{gap:7px}
+  .topbar:has(.pinned:not([hidden])) nav .icon{display:none}
+  .topbar:has(.pinned:not([hidden])) nav{gap:12px}
+  .topbar:has(.pinned:not([hidden])) .brand b{display:none}
+  #compareBtn{margin-right:3px;padding-inline:10px}
+  .hero{margin-block:20px}
+  .brief{padding:25px 0 24px 27px;width:61%}
+  h1{font-size:29px}
+  .searchBox{min-height:50px;margin-block:18px 12px;border-radius:12px}
+  .searchBox input{height:48px}
+  .hero:before{width:67%;background-size:auto 100%;background-position:85% center}
+  .hero:after{background:linear-gradient(90deg,var(--mist) 25%,transparent 70%)}
+  .shortcuts{gap:6px}
+  .shortcuts>span{display:none}
+  #topics button{font-size:12px;padding-inline:10px}
+  main{display:block}
+  .rail{position:static;padding:0;max-height:none;overflow:visible;margin-bottom:14px}
+  #deskSections .railTitle,.repoButton,.rail button small,.folderHead{display:none}
+  #sections,#folders,#folderRail{display:flex;flex-direction:row;gap:9px;overflow-x:auto;scrollbar-width:none;scroll-padding:4px}
+  #sections,#folderRail{padding:1px 17px 1px 0;mask-image:linear-gradient(to left,transparent,#000 16px)}
+  #folders{overflow:visible}
+  #sections button,#folders button,#backup{font-size:13px;min-height:36px;border:1px solid var(--line);background:var(--paper);width:auto;gap:7px;padding:7px 12px}
+  #sections button[aria-pressed=true],#folders button[aria-pressed=true]{background:var(--tint);border-color:transparent}
+  #folders [data-new-folder]{display:flex}
+  #folders button span{max-width:12em}
+  #backup{margin-top:0}
+  #backup:before{display:none}
+  #folderRail.grouped{mask-image:none;gap:8px;padding-right:0}
+  #folderRail.grouped .mobileFolders{display:flex}
+  .grouped #folders{display:none}
+  .grouped .selectBox{width:min(56%,320px)}
+  .grouped .selectBox select{font-size:14px;text-overflow:ellipsis}
+  .grouped button[data-new-folder]{color:var(--brand);border:1px solid var(--line);background:var(--paper);height:auto}
+  #sections .icon,#folders .icon,#backup .icon{width:16px;height:16px}
+  .personal .hero{margin-block:18px 15px}
+  .bar{margin-bottom:14px}
+  #catalogTabs{gap:21px}
+  .item{padding:19px 20px 14px}
+  .itemFoot{gap:14px}
+  .compareControls small{display:none}
+  .detailBody,.promptPanel{padding:18px}
+  .detailName{gap:11px}
+  .detailName h2{font-size:20px}
+  .detailName .badge{width:44px;height:44px}
+  .promptTitle h3{font-size:16px}
+  .modeSwitch button{padding:5px 8px}
+}
+@media(min-width:761px) and (max-height:530px){
+  .dialogBar,.actionBar{min-height:38px;padding-block:5px}
+  .compareControls{padding-block:5px}
+  .compareControls small,.tableScroll{display:none}
+  #compare{max-height:98dvh;overflow:auto}
+  .howChoose{margin-bottom:6px}
+  .tableWrap,#compareCards{min-height:155px}
+  #compare thead th{position:static}
+}
+@media(min-width:761px) and (pointer:coarse){
+  .item .copy,.item .pick,.item .fileIn,.star,.square,.selectBox,.toggle,#openFacets,.options button{min-height:40px}
+  .star,.square{min-width:39px}
+  .toggle button{height:34px}
+  .actionBar button{min-height:44px}
+  kbd{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

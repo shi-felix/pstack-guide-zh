@@ -10,7 +10,7 @@ const unique=(ids,label)=>assert(ids.length&&new Set(ids).size===ids.length,labe
 const slug=/^[a-z0-9]+(-[a-z0-9]+)*$/;
 const safePath=/^[\w.-]+(?:\/[\w.-]+)*$/;
 
-export function validate({catalog,sources,categories,featured,groups,intents}) {
+export function validate({catalog,sources,categories,featured,groups,intents,sections,additions}) {
   const byId=new Map(catalog.map(s=>[s.id,s]));
   const has=id=>assert(byId.has(id),'无效的能力引用 '+id);
   unique(catalog.map(s=>s.id),'能力 ID');
@@ -18,12 +18,26 @@ export function validate({catalog,sources,categories,featured,groups,intents}) {
   unique(catalog.map(s=>s.source+'/'+s.path),'来源文件');
   unique(featured,'精选');
   featured.forEach(has);
+  if(additions){
+    assert.equal(new Set(additions).size,additions.length,'新收录重复');
+    additions.forEach(has);
+  }
+  if(sections){
+    const assigned=[];
+    for(const [key,[label,glyph,fields]] of Object.entries(sections)){
+      assert(slug.test(key)&&nonempty(label)&&icons[glyph]&&fields.length,'无效大类 '+key);
+      assigned.push(...fields);
+    }
+    assert.deepEqual(assigned.sort(),Object.keys(categories).filter(k=>k!=='all').sort(),'细分类应各有一个所属大类');
+    for(const s of catalog)assert(Object.hasOwn(sections,s.section),'未归类 '+s.id);
+  }
   for(const [key,r] of Object.entries(sources)) {
     assert(slug.test(key)&&/^[\w.-]+\/[\w.-]+$/.test(r.repo)&&!r.repo.includes('..'),key);
     assert(/^[a-f0-9]{40}$/.test(r.rev)&&/^\d{4}-\d{2}-\d{2}$/.test(r.date),key);
-    assert(nonempty(r.label)&&nonempty(r.focus)&&nonempty(r.version),key);
+    assert(nonempty(r.label)&&nonempty(r.focus)&&(r.version===undefined||nonempty(r.version)),key);
     if(r.plugin)assert(slug.test(r.plugin),key);
     if(r.root)assert(safePath.test(r.root)&&!r.root.includes('..'),key);
+    assert(catalog.some(s=>s.source===key),key+' 来源没有条目');
     for(const sample of r.remote)has(key+':'+sample);
   }
   const graph=new Map();
@@ -52,7 +66,9 @@ export function validate({catalog,sources,categories,featured,groups,intents}) {
     assert.equal(url.pathname,'/'+src.repo+'/blob/'+src.rev+'/'+s.path);
     const cmd=commands(s,src);
     if(['skill','principle'].includes(s.kind)) {
-      assert(s.path.endsWith('/'+s.slug+'/SKILL.md'),s.id);
+      if(s.directory!==undefined)assert(slug.test(s.directory),s.id);
+      if(s.fileOnly)assert(s.fileOnly==='metadata.json'&&!s.cli&&!cmd.temporary&&!cmd.install,s.id);
+      assert(s.path.endsWith('/'+(s.directory||s.slug)+'/SKILL.md'),s.id);
       if(s.cli)assert(cmd.temporary?.includes('/tree/'+src.rev+'/')&&cmd.temporary.endsWith(' --skill '+s.slug),s.id);
       else assert(!cmd.temporary&&!cmd.install,s.id);
       assert(!/--agent| -a |[;&|`$<>\\]/.test(cmd.temporary),s.id);
@@ -109,7 +125,7 @@ export function verifyUpstreams({sources,catalog},root) {
         assert.equal(text.match(/^name:\s*['"]?([\w-]+)/m)?.[1],s.slug,s.id);
       }
       for(const note of [...s.required,...s.conditional]){
-        for(const [path] of note.matchAll(/(?:pstack\/|skills\/|hooks\/|\.codex-plugin\/)[\w./-]+\.(?:md|sh|js|json|tsv)\b/g)) {
+        for(const [path] of note.matchAll(/(?:pstack|plugins|\.agents|skills|hooks|\.codex-plugin)\/[\w./-]+\.(?:md|sh|js|json|tsv|py)\b/g)) {
           assert(files.has(path),s.id+' 引用不存在 '+path);
         }
       }

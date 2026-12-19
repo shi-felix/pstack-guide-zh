@@ -8,7 +8,7 @@ export const taskPlaceholder='【填写具体任务、相关材料和验收标�
 export function sourceLinks(s,source) {
   const repo='https://github.com/'+source.repo;
   const revision=repo+'/tree/'+source.rev;
-  return {repo,home:source.root?revision+'/'+source.root:repo,
+  return {repo,home:source.root?revision+'/'+source.root:revision,
     file:repo+'/blob/'+source.rev+'/'+s.path,dir:revision+'/'+s.path.slice(0,s.path.lastIndexOf('/'))};
 }
 export function selectorFor(s,source) {
@@ -17,7 +17,7 @@ export function selectorFor(s,source) {
 export function commands(s,source) {
   if(!['skill','principle'].includes(s.kind))return {};
   const native='$'+(source.plugin?source.plugin+':':'')+s.slug;
-  if(!s.cli)return {native};
+  if(!s.cli||s.fileOnly)return {native};
   const selector=selectorFor(s,source);
   const result={native,temporary:'npx skills@'+cliVersion+' use '+selector};
   // Installation is a separate opt-in action. A partial installation of a multi-skill workflow is misleading.
@@ -50,6 +50,7 @@ export function makePrompt(s,source,byId,task='',full=false) {
   const authorization='不永久安装，不为加载改动项目或全局配置（AGENTS.md、config.toml、MCP、Hooks）。不启动新 Codex 或递归启动其他编程 Agent。先审查脚本，外部写入、删除和委派须有授权。';
   const requirements=[
     deps.length?'必需材料包括 '+deps.join('、')+'。':'',
+    s.fileOnly?'按固定提交核对同目录的 '+s.fileOnly+'，该版本 CLI 不会带回这个文件。':'',
     s.env.length?'执行前核实以下条件。'+s.env.join('、')+'。':'',
     ...s.conditional,
     s.limits
@@ -71,7 +72,7 @@ export function makePrompt(s,source,byId,task='',full=false) {
   }
   const lines=[
     '请在当前 Codex 会话仅为本次任务按需使用 '+source.repo+' 的 '+s.slug+'（'+s.name+'，'+kind+'）。',
-    '核实来源 '+links.repo+' @ '+source.rev+'（'+source.date+'，v'+source.version+'）',
+    '核实来源 '+links.repo+' @ '+source.rev+'（'+source.date+(source.version?'，v'+source.version:'')+'）',
     '入口 '+s.path+' · '+loadNames[s.load],
     special,
     '先通过宿主发现机制检查本会话、当前项目适用范围、用户级和已启用插件，核对名称、来源、命名空间'+
