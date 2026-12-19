@@ -1,0 +1,191 @@
+{
+  "version": "1.11.0",
+  "repositories": {
+    "pstack": {
+      "repo": "cursor/plugins",
+      "rev": "6ddd43568b1b1629fa4a51a7e834324e8fae88eb",
+      "date": "2026-12-19",
+      "remote": [
+        "tdd"
+      ],
+      "files": {
+        "pstack/skills/sharpen/SKILL.md": 0,
+        "pstack/skills/principle-fix-root-causes/SKILL.md": 0,
+        "pstack/skills/interrogate/SKILL.md": 0,
+        "pstack/skills/how/SKILL.md": 0,
+        "pstack/skills/unslop/SKILL.md": 0,
+        "pstack/skills/blast-radius/SKILL.md": 0,
+        "pstack/skills/architect/SKILL.md": 0,
+        "pstack/skills/tdd/SKILL.md": 0,
+        "pstack/skills/benchmark-checklist/SKILL.md": 0,
+        "pstack/skills/why/SKILL.md": 0,
+        "pstack/skills/in-your-own-words/SKILL.md": 0,
+        "pstack/skills/poteto-mode/SKILL.md": 40,
+        "pstack/skills/recall/SKILL.md": 0,
+        "pstack/skills/ketchup/SKILL.md": 0,
+        "pstack/skills/teach/SKILL.md": 0,
+        "pstack/skills/reframe/SKILL.md": 0,
+        "pstack/skills/bro/SKILL.md": 0,
+        "pstack/skills/technical-writing/SKILL.md": 0,
+        "pstack/skills/ketchup-video/SKILL.md": 0,
+        "pstack/skills/correct/SKILL.md": 0,
+        "pstack/skills/principle-attack-the-premise/SKILL.md": 0,
+        "pstack/skills/principle-prove-it-works/SKILL.md": 0,
+        "pstack/skills/create-verification-skill/SKILL.md": 3,
+        "pstack/skills/maintain-verification-skill/SKILL.md": 0,
+        "pstack/skills/principle-test-behavior-not-implementation/SKILL.md": 0,
+        "pstack/skills/principle-explain-the-number/SKILL.md": 0,
+        "pstack/skills/arena/SKILL.md": 0,
+        "pstack/skills/swarm/SKILL.md": 0,
+        "pstack/skills/figure-it-out/SKILL.md": 0,
+        "pstack/skills/show-me-your-work/SKILL.md": 2,
+        "pstack/skills/principle-sequence-verifiable-units/SKILL.md": 0,
+        "pstack/skills/principle-guard-the-context-window/SKILL.md": 0,
+        "pstack/skills/principle-never-block-on-the-human/SKILL.md": 0,
+        "pstack/skills/principle-outcome-oriented-execution/SKILL.md": 0,
+        "pstack/skills/principle-foundational-thinking/SKILL.md": 0,
+        "pstack/skills/principle-model-the-domain/SKILL.md": 0,
+        "pstack/skills/principle-type-system-discipline/SKILL.md": 0,
+        "pstack/skills/principle-boundary-discipline/SKILL.md": 0,
+        "pstack/skills/principle-redesign-from-first-principles/SKILL.md": 0,
+        "pstack/skills/principle-experience-first/SKILL.md": 0,
+        "pstack/skills/principle-exhaust-the-design-space/SKILL.md": 0,
+        "pstack/skills/typescript-best-practices/SKILL.md": 1,
+        "pstack/skills/principle-laziness-protocol/SKILL.md": 0,
+        "pstack/skills/principle-minimize-reader-load/SKILL.md": 0,
+        "pstack/skills/principle-subtract-before-you-add/SKILL.md": 0,
+        "pstack/skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md": 0,
+        "pstack/skills/principle-build-the-lever/SKILL.md": 0,
+        "pstack/skills/principle-make-operations-idempotent/SKILL.md": 0,
+        "pstack/skills/principle-separate-before-serializing-shared-state/SKILL.md": 0,
+        "pstack/skills/no-comments/SKILL.md": 0,
+        "pstack/skills/create-formal-verification-skill/SKILL.md": 0,
+        "pstack/skills/maintain-formal-verification-skill/SKILL.md": 0,
+        "pstack/skills/statechart/SKILL.md": 497,
+        "pstack/skills/poteto-help/SKILL.md": 2,
+        "pstack/skills/setup-pstack/SKILL.md": 0,
+        "pstack/skills/automate-me/SKILL.md": 0,
+        "pstack/skills/reflect/SKILL.md": 0,
+        "pstack/skills/principle-encode-lessons-in-structure/SKILL.md": 0,
+        "pstack/skills/no-prose/SKILL.md": 0,
+        "pstack/skills/make-bot-ui/SKILL.md": 0
+      }
+    },
+    "matt": {
+      "repo": "mattpocock/skills",
+      "rev": "349eb107553f051004ac8fb48323ba4e0e804193",
+      "date": "2026-12-19",
+      "remote": [
+        "grill-me",
+        "diagnosing-bugs"
+      ],
+      "files": {
+        "skills/productivity/grill-me/SKILL.md": 1,
+        "skills/engineering/grill-with-docs/SKILL.md": 1,
+        "skills/productivity/to-questionnaire/SKILL.md": 1,
+        "skills/engineering/domain-modeling/SKILL.md": 3,
+        "skills/engineering/to-spec/SKILL.md": 1,
+        "skills/engineering/to-tickets/SKILL.md": 1,
+        "skills/engineering/wayfinder/SKILL.md": 1,
+        "skills/engineering/prototype/SKILL.md": 3,
+        "skills/engineering/research/SKILL.md": 1,
+        "skills/engineering/improve-codebase-architecture/SKILL.md": 2,
+        "skills/engineering/codebase-design/SKILL.md": 3,
+        "skills/engineering/diagnosing-bugs/SKILL.md": 2,
+        "skills/engineering/tdd/SKILL.md": 3,
+        "skills/engineering/code-review/SKILL.md": 1,
+        "skills/engineering/implement/SKILL.md": 1,
+        "skills/engineering/implement-spec/SKILL.md": 1,
+        "skills/productivity/handoff/SKILL.md": 1,
+        "skills/engineering/retro/SKILL.md": 1,
+        "skills/productivity/writing-for-agents/SKILL.md": 2,
+        "skills/productivity/teach/SKILL.md": 4,
+        "skills/engineering/ask-matt/SKILL.md": 2
+      }
+    },
+    "super": {
+      "repo": "obra/superpowers",
+      "rev": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "date": "2026-12-19",
+      "remote": [
+        "systematic-debugging"
+      ],
+      "files": {
+        "skills/systematic-debugging/SKILL.md": 5,
+        "skills/brainstorming/SKILL.md": 7,
+        "skills/writing-plans/SKILL.md": 0,
+        "skills/executing-plans/SKILL.md": 2,
+        "skills/test-driven-development/SKILL.md": 1,
+        "skills/verification-before-completion/SKILL.md": 0,
+        "skills/requesting-code-review/SKILL.md": 1,
+        "skills/receiving-code-review/SKILL.md": 0,
+        "skills/using-git-worktrees/SKILL.md": 0,
+        "skills/finishing-a-development-branch/SKILL.md": 0,
+        "skills/dispatching-parallel-agents/SKILL.md": 0,
+        "skills/subagent-driven-development/SKILL.md": 15,
+        "skills/writing-skills/SKILL.md": 9
+      }
+    },
+    "addy": {
+      "repo": "addyosmani/agent-skills",
+      "rev": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "date": "2026-12-19",
+      "remote": [
+        "frontend-ui-engineering"
+      ],
+      "files": {
+        "skills/interview-me/SKILL.md": 0,
+        "skills/idea-refine/SKILL.md": 4,
+        "skills/spec-driven-development/SKILL.md": 0,
+        "skills/planning-and-task-breakdown/SKILL.md": 1,
+        "skills/incremental-implementation/SKILL.md": 1,
+        "skills/context-engineering/SKILL.md": 1,
+        "skills/constraint-driven-development/SKILL.md": 2,
+        "skills/source-driven-development/SKILL.md": 0,
+        "skills/doubt-driven-development/SKILL.md": 1,
+        "skills/api-and-interface-design/SKILL.md": 0,
+        "skills/frontend-ui-engineering/SKILL.md": 1,
+        "skills/browser-testing-with-devtools/SKILL.md": 0,
+        "skills/accessibility-engineering/SKILL.md": 2,
+        "skills/test-driven-development/SKILL.md": 1,
+        "skills/debugging-and-error-recovery/SKILL.md": 1,
+        "skills/code-review-and-quality/SKILL.md": 3,
+        "skills/code-simplification/SKILL.md": 0,
+        "skills/performance-optimization/SKILL.md": 2,
+        "skills/deprecation-and-migration/SKILL.md": 0,
+        "skills/documentation-and-adrs/SKILL.md": 0,
+        "skills/security-and-hardening/SKILL.md": 2,
+        "skills/observability-and-instrumentation/SKILL.md": 1,
+        "skills/ci-cd-and-automation/SKILL.md": 0,
+        "skills/shipping-and-launch/SKILL.md": 4,
+        "skills/git-workflow-and-versioning/SKILL.md": 1
+      }
+    },
+    "pony": {
+      "repo": "DietrichGebert/ponytail",
+      "rev": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "date": "2026-12-19",
+      "remote": [
+        "ponytail"
+      ],
+      "files": {
+        "skills/ponytail/SKILL.md": 0,
+        "skills/ponytail-review/SKILL.md": 0,
+        "skills/ponytail-audit/SKILL.md": 0,
+        "skills/ponytail-debt/SKILL.md": 0,
+        "skills/ponytail-task-to-pr/SKILL.md": 0
+      }
+    },
+    "karpathy": {
+      "repo": "multica-ai/andrej-karpathy-skills",
+      "rev": "2c606141936f1eeef17fa3043a72095b4765b9c2",
+      "date": "2026-12-19",
+      "remote": [
+        "karpathy-guidelines"
+      ],
+      "files": {
+        "skills/karpathy-guidelines/SKILL.md": 0
+      }
+    }
+  }
+}

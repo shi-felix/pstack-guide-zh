@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-title" content="skill 操作手册">
-<meta name="description" content="按中文需求查找 pstack 技能，比较相似能力，复制适用于 Codex 的中文指令。">
-<title>pstack 技能速查手册</title>
+<meta name="apple-mobile-web-app-title" content="Skills 选择器">
+<meta name="description" content="用中文描述开发任务，比较六个来源的 AI 编程技能，复制适合当前 Codex 会话的按需调用提示词。">
+<title>Skills 选择器 · AI 编程手册</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%233757f4' d='m16 1 16 8-16 8L0 9ZM0 15l4-2 12 6 12-6 4 2-16 8ZM0 21l4-2 12 6 12-6 4 2-16 8Z'/%3E%3C/svg%3E">
 <style>/*STYLE*/</style>
 </head>
@@ -13,12 +13,13 @@
 <a href="#results" class="skip">跳到技能列表</a>
 <header>
   <div class="wrap topbar">
-    <a class="brand" href="#" id="home" aria-label="pstack 技能速查手册首页">
+    <a class="brand" href="#" id="home" title="返回首页">
       <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path fill="#2945c9" d="m18 15 16 8.6a1.2 1.2 0 0 1 0 2.1l-14.9 8a2.4 2.4 0 0 1-2.2 0L2 25.7a1.2 1.2 0 0 1 0-2.1Z"/><path fill="#547dff" stroke="var(--paper)" stroke-width="1.8" d="m18 7 16 8.6a1.6 1.6 0 0 1 0 2.8l-14.5 7.8a3.2 3.2 0 0 1-3 0L2 18.4a1.6 1.6 0 0 1 0-2.8Z"/><path fill="#345eff" stroke="var(--paper)" stroke-width="1.75" d="M16.5 1.5a3.2 3.2 0 0 1 3 0L34 9.3a1.6 1.6 0 0 1 0 2.8l-14.5 7.8a3.2 3.2 0 0 1-3 0L2 12.1a1.6 1.6 0 0 1 0-2.8Z"/></svg>
-      <b>pstack</b><span class="brandName">技能速查手册</span><span class="version">v<!--VERSION--></span>
+      <b>Skills</b> <span class="brandName">AI 编程手册</span><span class="visuallyHidden">首页</span>
     </a>
     <label class="pinned" id="pinned" hidden><i data-i="search"></i><input id="quick" placeholder="搜索技能或需求" aria-label="快速搜索技能" autocomplete="off" type="search"><button type="button" data-clear aria-label="清空搜索" hidden><i data-i="close"></i></button></label>
     <nav aria-label="个人工具">
+      <button id="compareBtn" title="自由对比" aria-label="自由对比"><i data-i="columns"></i><span>自由对比</span><b id="compareCount" hidden></b></button>
       <button id="saved" aria-pressed="false" title="我的收藏" aria-label="我的收藏"><i data-i="star"></i><span>我的收藏</span><b id="savedCount" hidden></b></button>
       <button id="recent" aria-pressed="false" title="最近复制" aria-label="最近复制"><i data-i="history"></i><span>最近复制</span></button>
       <button id="help" title="使用指南" aria-label="使用指南"><i data-i="book"></i><span>使用指南</span></button>
@@ -30,10 +31,10 @@
   <div class="wrap heroBase">
     <!--ART-->
     <div class="brief">
-      <h1 id="headline">想让 <span>Codex</span> 帮你做什么<span class="punct">？</span></h1>
+      <h1 id="headline">这次用哪个 <span>Skill</span><span class="punct">？</span></h1>
       <div class="searchBox" role="search">
         <i data-i="search"></i>
-        <input type="search" id="query" aria-label="搜索需求、关键词或技能名称" placeholder="输入需求、关键词或技能名，例如「帮我检查代码」" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        <input type="search" id="query" aria-label="搜索需求、关键词或技能名称" placeholder="你现在想做什么？" autocomplete="off" spellcheck="false" enterkeyhint="search">
         <button data-clear aria-label="清空搜索" hidden><i data-i="close"></i></button>
         <kbd title="按 / 聚焦搜索框">/</kbd>
       </div>
@@ -44,20 +45,34 @@
 <main id="results" class="wrap" tabindex="-1">
   <aside id="facets">
     <div class="facetTop"><strong>筛选技能</strong><button id="closeFacets" aria-label="关闭筛选"><i data-i="close"></i></button></div>
-    <h2>场景分类</h2>
-    <div id="categories" class="options" role="group" aria-label="场景分类"></div>
+    <h2>来源仓库</h2>
+    <div id="repos" class="options" role="group" aria-label="来源仓库，可多选"></div>
+    <div class="rule"></div>
+    <h2>加载方式</h2>
+    <div id="loads" class="options" role="group" aria-label="加载方式，可多选"></div>
     <div class="rule"></div>
     <h2>调用建议<button class="hint" id="explain" aria-label="查看调用建议说明" title="查看调用建议说明"><i data-i="help"></i></button></h2>
     <div id="levels" class="options" role="group" aria-label="按调用建议筛选"></div>
+    <div class="rule"></div>
+    <h2>功能分类</h2>
+    <div id="categories" class="options" role="group" aria-label="功能分类，可多选"></div>
     <button id="resetFacets" class="reset" hidden>清除筛选</button>
     <div class="facetBottom"><button id="resetSmall">重置筛选</button><button class="primary" id="applyFilters">查看结果</button></div>
   </aside>
   <section class="body" aria-label="技能目录">
     <div class="bar">
-      <h2><span id="listingTitle">全部技能</span><span id="count" aria-live="polite"></span></h2>
+      <div class="listing">
+        <h2><span id="listingTitle">精选技能</span><span id="count" aria-live="polite"></span></h2>
+        <button id="switchList">查看全部 <i data-i="right"></i></button>
+      </div>
+      <div id="searchActions" hidden>
+        <label><input id="useQuery" type="checkbox">将搜索内容带入任务</label>
+        <button data-scenes>选择场景 <i data-i="down"></i></button>
+      </div>
       <div class="tools">
         <button id="openFacets"><i data-i="settings"></i>筛选<span id="activeCount" hidden></span></button>
-        <label class="selectBox"><select id="type" aria-label="技能类型"><option value="all">全部类型</option><option value="task">任务技能</option><option value="principle">工程原则</option></select><i data-i="down"></i></label>
+        <label class="selectBox categorySelect"><select id="category" aria-label="快速筛选分类"></select><i data-i="down"></i></label>
+        <label class="selectBox"><select id="type" aria-label="能力类型"><option value="all">全部类型</option><option value="skill">任务技能</option><option value="principle">工程原则</option><option value="playbook">工作流</option><option value="agent">Agent 角色</option><option value="hook">Hook</option></select><i data-i="down"></i></label>
         <label class="selectBox"><select id="order" aria-label="排序方式"><option value="smart">推荐排序</option><option value="level">建议优先</option><option value="az">英文 A–Z</option><option value="zh">中文拼音</option></select><i data-i="down"></i></label>
         <div class="toggle" role="group" aria-label="查看方式">
           <button id="cards" aria-label="卡片视图" title="卡片视图" aria-pressed="true"><i data-i="grid"></i></button>
@@ -66,32 +81,51 @@
       </div>
     </div>
     <div id="crumbs" hidden></div>
+    <section id="recommendation" aria-label="场景推荐" hidden></section>
     <div id="list"></div>
     <div id="empty" hidden></div>
+    <button id="moreAll" hidden>查看全部能力 <i data-i="right"></i></button>
     <footer><span id="meta"></span><button id="learnMore">调用说明 <i data-i="right"></i></button></footer>
   </section>
 </main>
+<div id="tray" role="region" aria-label="待对比" hidden></div>
 <button id="toTop" title="返回顶部" aria-label="返回顶部" hidden><i data-i="up"></i></button>
 <dialog id="filters" aria-label="筛选技能"></dialog>
+<dialog id="scenes" aria-labelledby="scenesTitle">
+  <div class="dialogBar"><h2 id="scenesTitle">按任务选技能</h2><button data-dismiss aria-label="关闭场景"><i data-i="close"></i></button></div>
+  <div id="sceneList"></div>
+</dialog>
+<dialog id="compare" aria-labelledby="compareTitle"></dialog>
 <dialog id="detail" aria-labelledby="dialogTitle"></dialog>
 <dialog id="guide" aria-labelledby="helpTitle">
   <div class="dialogBar"><h2 id="helpTitle">使用指南</h2><button data-dismiss aria-label="关闭使用指南"><i data-i="close"></i></button></div>
   <div class="guideBody">
     <h3>从需求到指令</h3>
-    <ol><li>用中文描述你想做的事，也可以搜索英文名或完整的 <code>$pstack:技能名</code>。</li>
-      <li>点卡片查看适用场景和相似技能，按需改写示例。点「复制指令」会复制技能名和中文任务。</li>
-      <li>粘贴到已安装 pstack 的 Codex 对话，补充具体对象或材料。若没有识别技能，在输入框键入 <code>$</code> 后从列表选择对应项。</li></ol>
+    <ol><li>写下任务，或打开「全部场景」。来源、分类和加载方式都能多选，同一栏取并集，不同栏同时生效。</li>
+      <li>直接「复制智能调用」，也可以勾选带入搜索内容。点卡片能填写任务、使用案例、切换完整版或修改提示词。留空时会保留任务占位符。</li>
+      <li>粘贴到当前 Codex 会话，核对任务、材料和权限再发出。只有接收提示词的 Codex 能检查本地环境，页面不会运行命令。</li></ol>
+    <h3>同名技能怎么选</h3>
+    <p>点「对比」可自由选 2～4 项。场景推荐按方法、可验证性、资源开销和兼容性人工排序，会随任务变化。卡片上的调用建议是日常使用参考，具体任务优先看推荐理由。</p>
+    <p>Codex CLI 和 IDE 可用 <code>$</code> 或 <code>/skills</code> 选择，支持插件选择器的客户端可用 <code>@</code>。隐式选择受宿主与策略限制。请核对实际列表里的名称、仓库和路径，插件命名空间与独立安装可能不同。</p>
+    <p>Codex 可从工作目录向上到仓库根目录查找 <code>.agents/skills</code>，用户级目录为 <code>~/.agents/skills</code>。还要考虑已启用插件和系统提供的能力。明确禁用时停止加载。</p>
+    <h3>加载方式</h3>
+    <div id="loadGuide"></div>
+    <p>智能调用先用来源匹配的本地能力。缺失时，适用的技能才尝试固定版本的 Skills CLI，失败或资源不足时按官方提交取所需文件。Playbook、角色和 Hook 没有独立的技能命令。缺条件时应说明降级。</p>
+    <p>临时读取仍占用本轮上下文，也可能留下缓存。Skills CLI 需要 Node.js 22.20 及以上和 Git，使用前核对网络与遥测偏好。手册没有自动安装、注册或全局写入功能。</p>
     <h3>怎样选调用方式</h3>
     <div id="guideLevels"></div>
-    <p>这些是面向 GPT-6.3 Astra 的使用建议，来自任务特点与技能流程的比较，未经模型对照跑分。任务技能提供具体做法，工程原则聚焦一条约束，两者均可单独点名。</p>
+    <p>开销取决于阅读量、工具和独立执行者数量，均为定性估计。推荐没有经过 GPT-6.3 Astra 成功率或成本对照测试。</p>
+    <h3>来源与核实版本</h3>
+    <div id="sourceGuide"></div>
+    <p>参考 <a href="https://developers.openai.com/codex/skills/" target="_blank" rel="noopener noreferrer">Codex 技能</a>、<a href="https://developers.openai.com/codex/plugins/" target="_blank" rel="noopener noreferrer">插件说明</a>、<a href="https://developers.openai.com/codex/config-reference/" target="_blank" rel="noopener noreferrer">配置参考</a>与 <a href="https://github.com/vercel-labs/skills/blob/97dc068369c333513f644050f39315cb745d73d4/docs/commands.md" target="_blank" rel="noopener noreferrer">Skills CLI 文档</a>。链接需要网络，检索与生成提示词可离线使用。</p>
     <h3>在手机上使用</h3>
     <p>在手机浏览器打开在线手册。iPhone 可在 Safari 的分享菜单选择「添加到主屏幕」，Android 可在浏览器菜单中找同名选项。电脑和手机使用同一个网址，收藏和复制记录各自保存在本机。</p>
     <h3>使用范围与隐私</h3>
     <p>本页仅复制文字，不会运行技能或更改 Codex。部分原始流程依赖 Cursor、特定角色或本机工具，能否执行取决于当前环境与授权。手动路由 pstack-router 属于个人配置，未计入插件清单。</p>
     <p id="storageInfo"></p>
     <h3>快捷键</h3>
-    <p class="keys"><kbd>/</kbd> 搜索　<kbd>Enter</kbd> 查看首项　<kbd>Esc</kbd> 关闭弹窗或清空搜索</p>
-    <div class="credit">基于 Lauren Tan 的 pstack v<!--VERSION--> 整理 · 非官方中文手册</div>
+    <p class="keys"><kbd>/</kbd> 搜索　<kbd>Enter</kbd> 查看首项　<kbd>Esc</kbd> 关闭或清空　编辑时按 <kbd>Ctrl / ⌘ + Enter</kbd> 复制</p>
+    <div class="credit">个人中文手册 · 根据各项目公开资料独立整理 · 非官方产品</div>
   </div>
 </dialog>
 <dialog id="fallback" aria-label="手动复制">
@@ -99,7 +133,7 @@
   <div class="guideBody"><p>浏览器未允许自动复制。请按 Ctrl+C 或长按选中的文字复制。</p><textarea readonly id="manual" rows="6" aria-label="待复制的指令"></textarea></div>
 </dialog>
 <div id="toast" role="status" aria-live="polite" hidden></div>
-<noscript>请在浏览器中启用 JavaScript 以检索 pstack 手册。</noscript>
+<noscript>请在浏览器中启用 JavaScript 以检索 Skills 手册。</noscript>
 <script>
 'use strict';
 /*DATA*/

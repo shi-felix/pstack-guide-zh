@@ -1,5 +1,7 @@
 // All icons use the same 24 × 24 line grid. The build only emits the paths.
 export const icons = {
+  plus:'M5 12h14M12 5v14',
+  external:'M13 4h7v7m0-7L10 14M9 5H5a1 1 0 0 0-1 1v13c0 .6.4 1 1 1h13a1 1 0 0 0 1-1v-4',
   search: 'M20.7 20.7 16 16 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0',
   star: 'm12 2 3.08 6.28 6.92 1-5 4.88 1.18 6.9L12 17.8l-6.18 3.26L7 14.16 2 9.28l6.92-1Z',
   moon: 'M21 13a9 9 0 0 1-10-10 9.1 9.1 0 1 0 10 10Z',

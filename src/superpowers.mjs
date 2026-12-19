@@ -1,0 +1,177 @@
+// Superpowers 7.1.0. Paths in notes are relative to the repository unless stated otherwise.
+function entry(slug, name, category, icon, level, details) {
+  return {slug, name, category, icon, level, path: 'skills/' + slug + '/SKILL.md',
+    load:'solo', required:[], conditional:[], env:[], ...details};
+}
+
+export const superpowers = [
+  entry('systematic-debugging','系统性排查故障','debug','bug',0,{
+    tags:['test'], keys:'bug debug 修复 修不好 反复失败 反复报错 猜测问题 跨层 故障定位 根因 偶发 排障 调试',
+    summary:'复现错误，沿边界找出第一处偏差，每轮只验证一个原因。',
+    when:'本地通过、容器失败，或连续几次修复都没有解决同一问题。',
+    problem:'只盯着最后一条报错，很容易反复改错层。正常样本和失败样本之间的第一个差异才是线索。',
+    flow:['保留报错和最近改动，在各层记下输入输出','对照正常路径，提出一个可推翻的假设','每次只改一个变量，验证后写回归并修根因','三次以上修复失败就复查架构假设，先讨论再继续'],
+    avoid:'只是明确的拼写错误且已有失败断言时，直接修复并复测更快。',
+    prompt:'同一请求在本机正常，在 Docker 中却返回 502。比较两边请求经过的配置、网关和服务，脱敏记录第一处偏差，验证单一假设后补回归。',
+    output:'复现条件、边界证据、根因、修复与复测结果。未确认的假设单列。',
+    conditional:['追栈、等待或分层防护时分别读同目录 root-cause-tracing.md、condition-based-waiting.md 或 defense-in-depth.md','修复先用同仓 test-driven-development，报完成前用 verification-before-completion'],
+    limits:'无法运行时只能提供排查路径。find-polluter.sh 会运行测试，需先审查。',
+    cost:1, human:'反复失败时确认是否调整架构',next:'确认根因后写失败测试，再按原入口验证。已有稳定复现时跳过专门的复现流程。'
+  }),
+  entry('brainstorming','把想法变成设计','words','bulb',0,{
+    tags:['design','plan'], keys:'头脑风暴 新项目 模糊想法 产品创意 方案探索 brainstorm 从零开始 设计讨论',
+    summary:'先看项目，只问影响方向的问题，比较可行方案并敲定设计。',
+    when:'有了新产品想法，还没定核心用户、怎么用和第一版做多大。',
+    problem:'从一句话直接写代码，最贵的返工往往出在方向选错。先把用户会看到的操作讲清楚。',
+    flow:['读现状，区分已知事实和未定决策','逐个讨论影响设计的取舍，推荐一种路径','用用户能体验的步骤复述方案，确认后按规模记录设计'],
+    avoid:'已有明确实现和验收标准的小修，没必要再组织一轮设计讨论。',
+    prompt:'我想做一个给小店用的预约工具。先看现有日历页，比较顾客自助预约与店员代录两种流程，问清决定首版范围的关键问题，先不写代码。',
+    output:'经确认的方案、取舍和适合任务规模的设计说明。',
+    conditional:['大设计按需读同目录 builder-check-prompt.md 做可实施性检查','用户同意视觉辅助后才读 visual-companion.md 并审查 scripts/','进入实施规划再取 writing-plans'],
+    limits:'本次可只做设计。浏览器演示、写文件和提交设计需各自具备条件与授权。',
+    cost:1,human:'决定方向并确认设计',next:'设计确认后用 writing-plans。只想把已有讨论整理成规格可直接用 to-spec。'
+  }),
+  entry('writing-plans','编写可执行计划','plan','listcheck',0,{
+    tags:['code','test'], keys:'实施计划 技术计划 开发计划 步骤 拆解任务 plan 任务清单 验收',
+    summary:'把定稿的需求拆到文件、测试命令和可核对的预期结果。',
+    when:'方案已定，要交给不熟悉仓库的人或另一个会话逐步实施。',
+    problem:'“完善导出”无法判断何时完成。计划把修改位置、约束和能证明完成的动作放在一起。',
+    flow:['检查范围，画出将改动的文件边界','按可独立验证的行为拆任务，写明测试与预期','复查覆盖、占位符和接口一致性，交给执行者选择方式'],
+    avoid:'需求还在变化时，细到文件和命令的计划会很快过期。',
+    prompt:'为订单 CSV 导出增加时区选项写实施计划。列出需要修改的文件、跨日用例、每步验证命令和预期结果，先不改业务代码。',
+    output:'可逐项勾选的实施计划，含全局约束、重点审查项和验收步骤。',
+    conditional:['真正执行时二选一，使用 executing-plans 或 subagent-driven-development'],
+    limits:'需要读取真实项目才能给出可靠路径。写计划本身不等于创建分支或执行代码。',
+    cost:1,human:'确定范围与执行方式',next:'自己顺序做选 executing-plans，逐项委派并复审选 subagent-driven-development。'
+  }),
+  entry('executing-plans','按计划逐项实施','code','steps',1,{
+    tags:['plan','test'],keys:'执行计划 实施功能 单线程 顺序开发 自己执行 inline 工作记录',
+    summary:'当前会话按已批准的计划开发，逐项留存测试证据并做整体验收。',
+    when:'已经有明确计划，任务有先后关系，或宿主无法委派子 Agent。',
+    problem:'一次改完所有文件才测试，很难找出哪一步偏离。任务记录把每次修改和验证对应起来。',
+    flow:['核对计划、隔离工作区和已有进度','逐项启动、先写测试再实现，按完成条件验收','汇总全部差异审查，交由用户选择如何收尾'],
+    avoid:'连方案都没有，或不希望产生任务记录的小改动。',
+    prompt:'按已批准的导出改造计划顺序执行。每项给出验证证据，遇到不可执行的步骤说明原因，结束时保留本地结果，不推送。',
+    output:'逐项实现、进度记录、验证结果及最终审查结论。',
+    load:'env',required:['同仓 using-git-worktrees、test-driven-development、verification-before-completion 及 finishing-a-development-branch','本目录 scripts/task-start 和 task-done，skills/subagent-driven-development/scripts/ 的工作区及评审脚本，skills/requesting-code-review/code-reviewer.md'],
+    conditional:['测试暴露意外错误时用 systematic-debugging','有获准的独立审查者时可委派，缺失时按模板自查'],
+    env:['已批准的计划、Git、Bash 及项目测试环境'],limits:'脚本会写入进度并可能创建提交。缺少条件时按清单手动验证，标为降级。',
+    cost:2,human:'解决计划矛盾并决定分支去向',next:'完成后只需一次整体验收。已有最终审查时省去重复的评审请求。'
+  }),
+  entry('test-driven-development','严格测试驱动开发','test','flask',0,{
+    tags:['code','debug'],keys:'TDD 测试驱动开发 红绿重构 自动化测试 单元测试 补充测试 regression',
+    summary:'先亲眼看到测试因预期原因失败，再写最少实现让它通过。',
+    when:'准备增加行为、修复缺陷，担心后补测试只是在重复已有代码。',
+    problem:'从来没失败过的测试可能根本测不到缺陷。先让它在旧实现上报出预期错误。',
+    flow:['为一个可观察行为写用例','运行并核对失败原因，避免拼写或配置假失败','最小实现转绿，再整理代码并全量回归'],
+    avoid:'一次性探索原型或纯说明文字，通常没有稳定的可执行契约。',
+    prompt:'为优惠券到期边界增加测试。先让恰好过期的订单在旧实现上失败，核实失败原因，再修复并检查过期前后两侧。',
+    output:'有红绿证据的自动化测试、实现及重构后的回归结果。',
+    load:'env',required:['同目录 writing-good-tests.md，写或改测试前阅读'],env:['可执行的测试入口或最小断言环境'],
+    limits:'不能运行时只能给出待验用例，不能声称已经观察到红绿变化。',
+    cost:1,human:'确认有争议的业务期望',next:'转绿后验证真实入口。多套 TDD 规则选一套即可。'
+  }),
+  entry('verification-before-completion','交付前核验','test','check',0,{
+    tags:['review'],keys:'完成 验收 验证 是否真的完成 自测 检查结果 交付前 证据 实测 verification',
+    summary:'把每条完成声明对应到刚运行过的检查，核对退出码和失败项。',
+    when:'AI 说已经修好，但只展示了编译通过或一份旧测试报告。',
+    problem:'局部通过很容易被误报为全部完成。先问什么证据足以支持每个结论。',
+    flow:['列出待证明的声明和足够的检查','在当前版本重新运行，读完输出和退出码','逐项标明通过、失败或未验证，附证据'],
+    avoid:'工作尚处于方案讨论阶段，没有任何可运行的交付物。',
+    prompt:'核实导入修复真的完成了。重跑相关测试，再从界面导入合法和缺列文件，逐条报告结果、失败数和仍未验证的部分。',
+    output:'完成声明与实际证据的对应清单，含剩余风险。',
+    load:'env',env:['可运行检查的环境及当前产物'],limits:'只有历史日志时可以评估证据覆盖面，不能认定当前构建已通过。',
+    cost:1,human:'验收口径不明时补充标准',next:'发现失败再转入 systematic-debugging。只做核验时不要顺手扩大修改范围。'
+  }),
+  entry('requesting-code-review','发起独立评审','review','scan',1,{
+    tags:['flow'],keys:'请人评审 申请审查 发起审查 合并前 review reviewer diff',
+    summary:'给独立审查者明确的需求、基线和改动范围，按严重程度处理反馈。',
+    when:'完成一项重要功能，想让没有参与实现的审查者复核。',
+    problem:'只发一句“看一下代码”，审查者不知道该满足哪些要求，也容易看错差异范围。',
+    flow:['确定基线与目标提交','用评审模板交代需求、实现和差异范围','由独立审查者核对，按严重度处理意见'],
+    avoid:'已经有评审意见待判断，或当前计划流程已包含同一轮审查。',
+    prompt:'请独立核对本地订单导出改动是否满足需求。先确认比较基线，检查跨日边界和兼容性，给出阻塞项及依据，不发远端评论。',
+    output:'按优先级排列的独立评审反馈及处理建议。',
+    load:'env',required:['同目录 code-reviewer.md'],env:['Git 差异及可用的独立子 Agent'],
+    limits:'没有独立审查者只能按模板自检，须明确说明。',
+    cost:2,human:'提供验收依据并裁决分歧',next:'拿到意见后用 receiving-code-review 核实，再决定是否修改。'
+  }),
+  entry('receiving-code-review','核实评审意见','review','chat',0,{
+    tags:['code'],keys:'收到审查意见 PR反馈 评审建议 评审回复 质疑 review comment 反驳',
+    summary:'还原评审者想解决的问题，在当前项目验证建议是否成立。',
+    when:'收到相互矛盾的修改意见，或评审要求增加一层通用抽象。',
+    problem:'直接照单全收可能破坏兼容性。先找调用方和约束，再判断建议能否解决真实问题。',
+    flow:['读完整组意见并复述技术要求','找证据核实，先澄清互相关联的歧义','依次处理成立的建议，对不成立的给反例'],
+    avoid:'尚未产生评审意见，目标是从头审查一份变更。',
+    prompt:'评审建议移除旧版导出字段。查找仍在读取它的调用方，评估兼容性和替代方案，先写一份有证据的回复草稿。',
+    output:'每条意见的判断、证据、处理次序或澄清问题。',
+    conditional:['在授权范围内回到原评审线程才需要远端工具'],limits:'本地可完成判断和回复草稿，不代表已回复、解决线程或修改 PR。',
+    cost:0,human:'裁决产品意图或兼容承诺',next:'确认要改的项后补回归，合并前再验收。'
+  }),
+  entry('using-git-worktrees','隔离开发工作区','flow','split',1,{
+    tags:['code'],keys:'git worktree worktrees 隔离环境 工作树 并行开发 切分支',
+    summary:'先识别已有隔离，再为独立任务准备干净工作区并记录基线。',
+    when:'手头有未提交的改动，同时必须切去处理另一个功能。',
+    problem:'在同一目录来回切分支会混在一起。建立隔离前先检查是否已处在工作树中，避免层层嵌套。',
+    flow:['确认 Git 根目录和现有隔离','遵守项目路径与分支约定，优先宿主工具','核对安装步骤，在新工作区验证初始测试结果'],
+    avoid:'已经在合适的工作树里，或仅做只读分析时。',
+    prompt:'为导入超时修复准备隔离工作区。检查当前工作树和未提交改动，遵守项目分支规范，记录改动前测试基线，保留原目录内容。',
+    output:'工作区路径、分支和改动前的验证结果。',
+    load:'env',env:['Git 仓库、可写目录与工作树能力'],conditional:['没有原生隔离工具时核实 git worktree 与忽略规则','初始化依赖前先审阅项目脚本'],
+    limits:'工作树共享 Git 对象和部分引用，不能隔离数据库或同一服务端口。',
+    cost:1,human:'基线失败时决定处理范围',next:'独立完成并验证任务，再用 finishing-a-development-branch 选择保留或合并。'
+  }),
+  entry('finishing-a-development-branch','收尾开发分支','flow','check',1,{
+    tags:['ops','test'],keys:'git 收尾 合并分支 工作树清理 发PR 开PR pull request 分支集成',
+    summary:'先确认测试和未保存成果，再决定本地合并、发 PR 或保留分支。',
+    when:'开发已经完成，想知道分支与工作树接下来怎么处理。',
+    problem:'过早清理工作树可能丢掉未跟踪或忽略的成果。收尾前明确基线分支、测试和仍需保留的文件。',
+    flow:['核验测试并识别工作树与未提交成果','确认基线并给出集成选项','按选择执行，复核后只清理可安全处置的工作区'],
+    avoid:'还有失败用例、待完成任务，或当前目录归属不清。',
+    prompt:'核实导出分支的测试、基础分支和本地未提交成果，比较保留、合并、提 PR 的条件，仅给建议，保留工作区。',
+    output:'分支状态、可行集成路线与保留文件清单。',
+    load:'env',env:['Git、项目测试入口'],conditional:['远端 PR 需要相应工具、身份和授权'],
+    limits:'推送、创建 PR、合并、丢弃成果或删除工作树各自需要授权。不要自动处理用户文件。',
+    cost:1,human:'选择集成方式并授权写操作',next:'若需要发布，再查 shipping-and-launch 的上线与回滚条件。'
+  }),
+  entry('dispatching-parallel-agents','并行处理独立问题','flow','network',0,{
+    tags:['debug','plan'],keys:'并行 多agent 派发 并发 子代理 多智能体 协作 独立任务 同时开发',
+    summary:'按故障域拆分互不干扰的工作，给每位执行者独立的范围和验收条件。',
+    when:'多个模块的测试同时失败，原因独立、文件没有交叉。',
+    problem:'一股脑并发修改会互相覆盖。先确认没有共享写入点和先后依赖，再分派。',
+    flow:['按根因和共享状态划定边界','给每个执行者独立输入、可改范围和返回格式','复核差异与冲突，合并后重跑整体检查'],
+    avoid:'多个症状很可能来自同一个底层服务，或任务必须依次改同一文件。',
+    prompt:'导出格式、日期显示和分页测试分别失败。先确认是否独立，有共享根因就合并排查，其余按互斥范围并行，最后统一验收。',
+    output:'每个问题的证据与处理结果，集成后的回归结论。',
+    load:'env',env:['获准并行的独立子 Agent 与可分离的工作范围'],limits:'缺少子 Agent 时拆成顺序检查，明确未并行。不会自动隔离共享资源。',
+    cost:3,human:'分配范围不明确时确认',next:'大量同构分片改用 swarm。需要逐项实施再评审的既定计划用 subagent-driven-development。'
+  }),
+  entry('subagent-driven-development','分派计划并逐项复审','flow','nodes',1,{
+    tags:['code','review','plan'],keys:'子代理驱动 开发计划 执行计划 多agent 分工 实施 复审 SDD',
+    summary:'按计划派发实现、独立复审与修正，记录每项证据后再做整体验收。',
+    when:'任务边界清楚的大型变更，需要每个阶段都可追溯，能为独立复核承担额外开销。',
+    problem:'只靠执行者汇报成功容易漏掉需求偏差。独立审查者拿到对应的任务范围、真实差异与验证记录。',
+    flow:['确认工作区，预检冲突并建立进度表','按实现模板派发，读取报告后生成审查材料','逐项审查、返修和复验，最后核对整个分支'],
+    avoid:'只是几个小改动、计划尚未敲定，或无法独立审查。',
+    prompt:'按已批准的支付状态重构计划逐项实施。预查写入冲突，每项保留测试记录并独立复审，最后验收完整分支，不推送。',
+    output:'实现与审查记录、每项验证证据和全分支结论。',
+    load:'env',required:['同目录 scripts/、implementer-prompt.md、task-reviewer-prompt.md，以及 references/ 下的 preflight.md、handling-reports.md、final-review.md','同仓 using-git-worktrees、skills/requesting-code-review/code-reviewer.md 和 finishing-a-development-branch'],
+    conditional:['恢复进度、无法验收、返修、批处理时分别读 references/ 对应说明，复审用 re-review-prompt.md'],
+    env:['已定稿计划、独立子 Agent、Git、Bash 和可运行的项目'],limits:'脚本涉及 .superpowers/sdd/ 记录与工作区操作。需要先审查，不能自动授予提交、合并或清理权限。',
+    cost:3,human:'处理计划冲突和关键裁决',next:'主线已含最终审查。只缺独立审查时单选 requesting-code-review 即可。'
+  }),
+  entry('writing-skills','用测试改进 Skill','setup','wand',0,{
+    tags:['test','context'],keys:'编写Skill 创建技能 创建skill 优化现有skill 测试技能 技能是否有效 skill验证 skills 编写指令',
+    summary:'先观察没有技能时的失败，再用同一组任务检验新指令能否纠正行为。',
+    when:'准备新建或改写 SKILL.md，担心指令看着完整，实际却不会被选用或执行。',
+    problem:'只读指令很难发现模型会怎样误解它。用相同情境比较改写前后的真实行为。',
+    flow:['安排有难度的任务，先记录无技能时的错误和理由','只写能纠正这些错误的规则与触发描述','在干净上下文重跑，换情境检验并继续删改'],
+    avoid:'只是临时润色一句提示词，或没有重复场景值得沉淀。',
+    prompt:'为交付前核验技能做一次压力测试。用旧截图、部分通过和日志过期三个场景建立基线，写最小修订并用新上下文复测，先保留本地草稿。',
+    output:'技能草稿、基线失败样例、改后验证结果和仍可能误触的情形。',
+    load:'env',required:['掌握同仓 test-driven-development 的红绿重构方法，必要时读其 SKILL.md'],
+    conditional:['名称与触发词参见 references/discovery.md，压力测试参见 references/testing-skills-with-subagents.md，规则规避参见 references/bulletproofing.md'],
+    env:['完整对照要有独立的测试上下文和可复跑任务'],limits:'只写草稿时尚未评测。不要自动发布、安装或写入技能扫描目录。',
+    cost:2,human:'定义理想行为及失败判据',next:'要持续比较多个版本，选 Eval Playbook 建立固定样本与判定标准。'
+  })
+];
